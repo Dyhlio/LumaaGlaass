@@ -4961,7 +4961,8 @@ body #itemDetailPage.itemDetailPage.lg-collection-page {
         padding-inline: var(--lg-space-gutter) !important;
     }
 
-    @media (max-width: 640px) {
+    /* Stacked - Same condition as the poster layout (Details). */
+    @media (max-width: 480px), (max-width: 640px) and (orientation: portrait) {
         & .detailPagePrimaryContainer {
             grid-template-columns: minmax(0,1fr);
         }
@@ -5568,6 +5569,18 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
             filter: blur(calc(var(--lg-blur-backdrop) * 20 / 3)) saturate(115%) !important;
         }
 
+        & .overview {
+            font-size: 16px;
+        }
+
+        & .trackSelections .detailTrackSelect {
+            font-size: 16px !important;
+        }
+    }
+
+    /* Stacked - The poster goes above the title only where two columns do not fit: a short landscape
+       screen keeps them, or the poster would push Play out of view. */
+    @media (max-width: 480px), (max-width: 640px) and (orientation: portrait) {
         & .detailPagePrimaryContainer {
             grid-template-columns: minmax(0,1fr);
             border-radius: var(--lg-radius-panel-compact);
@@ -5592,10 +5605,6 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
             grid-area: 2 / 1;
         }
 
-        & .overview {
-            font-size: 16px;
-        }
-
         & .itemDetailsGroup {
             grid-column: 1;
             grid-row: 5;
@@ -5609,10 +5618,6 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
         & .trackSelections:not(.hide) {
             grid-column: 1;
             grid-row: 3;
-        }
-
-        & .trackSelections .detailTrackSelect {
-            font-size: 16px !important;
         }
 
         & :is(#childrenContent,#childrenCollapsible) .itemsContainer:has(> .portraitCard) {
@@ -5826,7 +5831,10 @@ body :is(#castContent,#guestCastContent) .cardText {
         visibility: visible;
         opacity: 1;
     }
+}
 
+/* Stacked - Centred text and actions; same condition as the poster layout above. */
+@media (max-width: 480px), (max-width: 640px) and (orientation: portrait) {
     /* Titles - The doubled id outranks the poster layout's own !important rules. */
     html body #itemDetailPage#itemDetailPage :is(.nameContainer,.infoWrapper) {
         min-width: 0;

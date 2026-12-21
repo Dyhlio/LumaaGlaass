@@ -212,7 +212,10 @@
                 & .lg-source-panel-option {
                     padding: 14px;
                 }
+            }
 
+            /* Stacked - Same condition as the stylesheet's poster layout. */
+            @media (max-width: 480px), (max-width: 640px) and (orientation: portrait) {
                 & .lg-source-panel {
                     grid-column: 1;
                     grid-row: 3;
