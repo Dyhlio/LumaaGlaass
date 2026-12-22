@@ -639,7 +639,8 @@
         toCss: input => input.trim() === '' ? '' : Number(input) + unit,
         fromCss: value => String(parseFloat(value))
     });
-    const plain = value => !/[;{}<>\\]/.test(value);
+    // Plain - No way out of the declaration, and no image: var() would let a profile load a remote one.
+    const plain = value => !/[;{}<>\\]|\b(?:url|src|image|image-set)\(/i.test(value);
     const THEME_TYPES = {
         color: { control: 'color', valid: value => plain(value) && CSS.supports('color', value) },
         px: number('px', 1),
