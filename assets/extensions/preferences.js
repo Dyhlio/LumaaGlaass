@@ -78,6 +78,7 @@
             SettingsProfileReadError: 'Could not read the profile. Check that it is a valid JSON file.',
             SettingsProfileExportError: 'The profile could not be exported.',
             SettingsTheme: 'Theme',
+            SettingsHeaderButtons: 'Navigation bar buttons',
             SettingsHomeCarousel: 'Home carousel',
             SettingsHomeCarouselHelp: 'Rotating artwork on the home page. Off, a still media background remains.',
             SettingsHomeCarouselShape: 'Carousel shape',
@@ -128,6 +129,9 @@
             SettingsModeHide: 'Hidden',
             SettingsModePanel: 'Panel',
             SettingsModeDialog: 'Dialog',
+            SettingsModeSeparate: 'Separate',
+            SettingsModeGroup: 'Grouped',
+            SettingsModeMenu: 'In the menu',
             SettingsModeCard: 'Card',
             SettingsModeFade: 'Fade',
             SettingsModeFull: 'Full width',
@@ -274,6 +278,7 @@
             SettingsProfileReadError: 'Impossible de lire le profil. Vérifiez qu’il s’agit d’un fichier JSON valide.',
             SettingsProfileExportError: 'Le profil n’a pas pu être exporté.',
             SettingsTheme: 'Thème',
+            SettingsHeaderButtons: 'Boutons de la barre du haut',
             SettingsHomeCarousel: 'Carrousel d’accueil',
             SettingsHomeCarouselHelp: 'Images défilantes sur l’accueil. Désactivé, un fond fixe reste affiché.',
             SettingsHomeCarouselShape: 'Forme du carrousel',
@@ -324,6 +329,9 @@
             SettingsModeHide: 'Masqué',
             SettingsModePanel: 'Panneau',
             SettingsModeDialog: 'Fenêtre',
+            SettingsModeSeparate: 'Séparés',
+            SettingsModeGroup: 'Groupés',
+            SettingsModeMenu: 'Dans le menu',
             SettingsModeCard: 'Carte',
             SettingsModeFade: 'Fondu',
             SettingsModeFull: 'Pleine largeur',
@@ -475,6 +483,7 @@
     const ACTION_MODES = ['native', 'details', 'hide'], BUTTON_MODES = ['native', 'hide'];
     // Recommended - Explicit per-account starting choices; it does not set public theme variables.
     const RECOMMENDED_VALUES = Object.freeze({
+        headerButtons: 'separate',
         homeCarousel: true,
         homeCarouselShape: 'card',
         homeCarouselIndicators: 'dots',
@@ -512,6 +521,7 @@
     const MODE_LABELS = {
         native: 'SettingsModeNative', details: 'SettingsModeDetails', hide: 'SettingsModeHide',
         panel: 'SettingsModePanel', dialog: 'SettingsModeDialog',
+        separate: 'SettingsModeSeparate', group: 'SettingsModeGroup', menu: 'SettingsModeMenu',
         card: 'SettingsModeCard', fade: 'SettingsModeFade', full: 'SettingsModeFull',
         dots: 'SettingsModeDots', segments: 'SettingsModeSegments'
     };
@@ -522,6 +532,9 @@
     const PREFERENCE_SECTIONS = [
         {
             title: 'SettingsTheme', fields: [
+                {
+                    path: 'headerButtons', label: 'SettingsHeaderButtons', choices: ['separate', 'group', 'menu']
+                },
                 {
                     path: 'homeCarousel', label: 'SettingsHomeCarousel', help: 'SettingsHomeCarouselHelp'
                 },
@@ -906,6 +919,7 @@
         // Variables first: applyCore runs a theme pass, which reads them (the poster grid mark).
         if (!preferencesPage) applyThemeVariables(activePreferences?.theme);
         host.applyCore(activePreferences ? {
+            headerButtons: activePreferences.headerButtons,
             homeCarousel: activePreferences.homeCarousel,
             homeCarouselShape: activePreferences.homeCarouselShape,
             homeCarouselIndicators: activePreferences.homeCarouselIndicators,

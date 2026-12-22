@@ -78,6 +78,7 @@ scripts:
 (() => {
     window.LumaaGlaassOptions = {
         preferences: false,
+        headerButtons: 'separate',
         homeCarousel: true,
         homeCarouselShape: 'card',
         homeCarouselIndicators: 'dots',
@@ -103,11 +104,14 @@ scripts:
 
 The configuration above shows the exact defaults: `preferences` and
 `homeLibraryNamesOnly` are `false`, `homeCarousel`, `homeCarouselProgress` and
-`collectionFilter` are `true`, `homeCarouselShape` is `'card'` and
-`homeCarouselIndicators` is `'dots'`. Set
+`collectionFilter` are `true`, `headerButtons` is `'separate'`, `homeCarouselShape`
+is `'card'` and `homeCarouselIndicators` is `'dots'`. Set
 `homeCarousel: false` in this loader to hide the home carousel while keeping a
 still media background, then save and fully reload. See [Home carousel](docs/customization.md#home-carousel)
 for background behavior. No additional loader is needed.
+
+Set `headerButtons` to `'group'` to hold the navigation bar's buttons in one capsule,
+like the menu, or to `'menu'` to put them in the menu's own capsule.
 
 Set `homeCarouselShape` to `'fade'` to melt the carousel's artwork into the page, or
 to `'full'` to show it across the whole page, under the navigation bar.

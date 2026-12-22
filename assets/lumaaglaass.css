@@ -388,6 +388,8 @@ html.lg-is-playback-page header.MuiAppBar-root {
 
 /* Navigation - Scrolled capsule from first paint; MUI elevation must not change it. */
 html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root:first-of-type,
+html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child):has(> .MuiIconButton-root),
+html[data-lg-header-buttons="menu"] header.MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiStack-root:first-child + .MuiBox-root > .MuiIconButton-root)::before,
 .lg-collection-filter-group {
     border-radius: var(--lg-radius-pill);
     padding: 4px;
@@ -2781,6 +2783,94 @@ html[data-theme="dark"] body .emby-scrollbuttons .emby-scrollbuttons-button:is(:
 .skinHeader .emby-tab-button {
     letter-spacing: 0;
     font-weight: 600;
+}
+
+/* Navigation - Button layouts (headerButtons): the icons' Box, then the user button's, share one capsule.
+   Without a menu to join (drawer, back button), "menu" looks like "group". */
+html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiBox-root:not(:last-child) > .MuiIconButton-root) {
+    --lg-header-button-size: calc(var(--lg-size-action) - 8px);
+
+    /* Buttons - The capsule is their glass: only their hover and open states paint them. */
+    & > .MuiBox-root .MuiIconButton-root {
+        --lg-size-action: var(--lg-header-button-size);
+        --lg-surface: transparent;
+        --lg-edge: transparent;
+        margin: 0;
+    }
+
+    /* Cast - The device in use is a text button. */
+    & > .MuiBox-root .MuiButton-root {
+        height: var(--lg-header-button-size);
+        padding-block: 0;
+    }
+
+    /* Icons - The capsule keeps room for the user button, which sits over its end: 4px of padding
+       and a 1px edge around it. */
+    & > .MuiBox-root:not(:last-child) {
+        flex-grow: 0;
+        align-items: center;
+        justify-self: end;
+        gap: var(--lg-space-option);
+        margin-inline: auto calc(-5px - var(--lg-header-button-size));
+        padding-inline-end: calc(4px + var(--lg-header-button-size) + var(--lg-space-option));
+    }
+
+    /* User - Flex: on a text line, the avatar's baseline would lower the button. */
+    & > .MuiBox-root:last-child {
+        display: flex;
+        margin-inline-end: 5px;
+    }
+
+    & > .MuiStack-root:first-child + .MuiBox-root {
+        margin-inline: 0;
+    }
+}
+
+/* Navigation - One capsule for the menu and the buttons, painted behind the three native blocks. */
+html[data-lg-header-buttons="menu"] header.MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiStack-root:first-child + .MuiBox-root > .MuiIconButton-root) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto auto minmax(0, 1fr);
+    align-content: center;
+    column-gap: 0;
+
+    &::before {
+        content: '';
+        grid-area: 1 / 2 / auto / span 3;
+        align-self: stretch;
+    }
+
+    /* Divider - Between the menu and the buttons; positioned, or the capsule's blur covers it. */
+    &::after {
+        content: '';
+        grid-area: 1 / 3;
+        justify-self: start;
+        position: relative;
+        height: 20px;
+        border-inline-start: 1px solid var(--lg-edge);
+    }
+
+    & > .MuiStack-root,
+    & > .MuiBox-root:not(:last-child) {
+        padding: 5px;
+        border: 0;
+        box-shadow: none;
+        background: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    & > .MuiBox-root:not(:last-child) {
+        padding-inline-end: var(--lg-space-option);
+    }
+
+    & > .MuiBox-root:last-child {
+        grid-column: 4;
+    }
+
+    /* First frame - The whole capsule waits for the libraries, like the menu alone. */
+    &:has(> .MuiStack-root > :only-child) {
+        opacity: 0;
+        animation: lg-menu-reveal 0s 1s forwards;
+    }
 }
 
 /* Navigation - The legacy header becomes floating controls without a full-width bar. */
@@ -6200,6 +6290,15 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
 
         &:not(:disabled):not([aria-disabled="true"]):is(:hover,:focus-visible,.show-focus:focus,[aria-expanded="true"]) {
             background: var(--lg-state-hover) !important;
+        }
+    }
+
+    /* Navigation - Buttons in a capsule: a second blur would paint its glass again. */
+    html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child):has(> .MuiIconButton-root) {
+        & .MuiIconButton-root,
+        & + .MuiBox-root .MuiIconButton-root {
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
         }
     }
 

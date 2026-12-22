@@ -6,18 +6,21 @@
     // =====================================================================
     // Configuration
     // =====================================================================
-    // Options - window.LumaaGlaassOptions = { preferences, homeCarousel, homeCarouselShape (SHAPES),
-    // homeCarouselIndicators (INDICATORS), homeCarouselProgress, homeLibraryNamesOnly, collectionFilter }.
-    // Docs: customization.md#home-carousel, #home-library-titles, #collection-filter, #settings-page.
+    // Options - window.LumaaGlaassOptions = { preferences, headerButtons (HEADER_BUTTONS), homeCarousel,
+    // homeCarouselShape (SHAPES), homeCarouselIndicators (INDICATORS), homeCarouselProgress,
+    // homeLibraryNamesOnly, collectionFilter }.
+    // Docs: customization.md#navigation-bar, #home-carousel, #home-library-titles, #collection-filter, #settings-page.
     const defaults = {
-        preferences: false, homeCarousel: true, homeCarouselShape: 'card', homeCarouselIndicators: 'dots',
-        homeCarouselProgress: true, homeLibraryNamesOnly: false, collectionFilter: true
+        preferences: false, headerButtons: 'separate', homeCarousel: true, homeCarouselShape: 'card',
+        homeCarouselIndicators: 'dots', homeCarouselProgress: true, homeLibraryNamesOnly: false, collectionFilter: true
     };
     const configured = window.LumaaGlaassOptions || {};
     const flag = (value, fallback) => typeof value === 'boolean' ? value : fallback;
     const choice = (value, fallback, allowed) => allowed.includes(value) ? value : fallback;
+    const HEADER_BUTTONS = ['separate', 'group', 'menu'];
     const SHAPES = ['card', 'fade', 'full'], INDICATORS = ['dots', 'segments'];
     const loaderSettings = Object.freeze({
+        headerButtons: choice(configured.headerButtons, defaults.headerButtons, HEADER_BUTTONS),
         homeCarousel: flag(configured.homeCarousel, defaults.homeCarousel),
         homeCarouselShape: choice(configured.homeCarouselShape, defaults.homeCarouselShape, SHAPES),
         homeCarouselIndicators: choice(configured.homeCarouselIndicators, defaults.homeCarouselIndicators, INDICATORS),
@@ -47,6 +50,7 @@
     // belong to the main theme; all extension-specific choices stay in that extension.
     function applyCoreSettings(values) {
         const next = values ? Object.freeze({
+            headerButtons: choice(values.headerButtons, loaderSettings.headerButtons, HEADER_BUTTONS),
             homeCarousel: flag(values.homeCarousel, loaderSettings.homeCarousel),
             homeCarouselShape: choice(values.homeCarouselShape, loaderSettings.homeCarouselShape, SHAPES),
             homeCarouselIndicators: choice(values.homeCarouselIndicators, loaderSettings.homeCarouselIndicators, INDICATORS),
@@ -1304,6 +1308,12 @@
         root.style.setProperty('--lg-scrollbar-width', `${scrollbar}px`);
         return true;
     }
+    // Buttons - How the bar's icon buttons are grouped is only painted: React owns the row, so nothing moves.
+    function syncHeaderButtons(on) {
+        const layout = on ? settings.headerButtons : 'separate', root = document.documentElement;
+        if (layout === 'separate') root.removeAttribute('data-lg-header-buttons');
+        else setAttribute(root, 'data-lg-header-buttons', layout);
+    }
     // Playback - The app navigation belongs to browsing, never to the player or its startup spinner:
     // the player mounts before Jellyfin opens #/video, and this pass lands before that frame paints.
     // Only fullscreen playback is -onTop; a theme video plays behind a details page without it.
@@ -2404,6 +2414,7 @@
         tooltipController.sync(on);
         pruneOwnedAttributes();
         observeLayout(on);
+        syncHeaderButtons(on);
         syncHeaderInset(on);
         syncPageMarks(on);
         syncPlaybackPage(on);
@@ -2529,6 +2540,7 @@
             clearLastBackdrop();
             clearHome();
             clearHomeLibraryTitles();
+            syncHeaderButtons(false);
             clearHeaderInset();
             syncPlaybackPage(false);
             syncPosterWidth(false);

@@ -27,6 +27,7 @@ go after the main theme import.
 | Option | What it does | Where to add it |
 | --- | --- | --- |
 | [Settings page](#settings-page) | Choose theme appearance and optional features for this account | Enable `preferences: true` in main Custom JavaScript |
+| [Navigation bar](#navigation-bar) | Keep the bar's buttons separate, group them in one capsule, or put them in the menu | Main Custom JavaScript options |
 | [Home carousel](#home-carousel) | Choose the home banner's shape and indicators, or hide it while keeping a still media background | Main Custom JavaScript options |
 | [Home library titles](#home-library-titles) | Show only the library name on Recently Added rows | Main Custom JavaScript options |
 | [Collection filter](#collection-filter) | Show all items, movies only, or series only; enabled by default | Main Custom JavaScript options |
@@ -49,18 +50,19 @@ display preferences, so they follow the account on every device. The browser
 cache only applies the last saved choice while the server answer is loading.
 
 An account with no saved choices starts with the built-in **Recommended** profile,
-except for `homeCarousel`, `homeCarouselShape`, `homeCarouselIndicators`,
-`homeCarouselProgress`, `homeLibraryNamesOnly` and `collectionFilter` when the main
-loader changes them from their defaults (such as `homeCarousel: false`): those start
-from the loader's value, and each account can still change them. A loader that repeats
-the defaults, like the README one, keeps the Recommended profile.
+except for `headerButtons`, `homeCarousel`, `homeCarouselShape`,
+`homeCarouselIndicators`, `homeCarouselProgress`, `homeLibraryNamesOnly` and
+`collectionFilter` when the main loader changes them from their defaults (such as
+`homeCarousel: false`): those start from the loader's value, and each account can
+still change them. A loader that repeats the defaults, like the README one, keeps the
+Recommended profile.
 Existing saved settings are preserved. **Reset to defaults** restores these
 starting settings and clears custom theme-variable overrides.
 
-The page controls the home carousel, its shape and indicators, home library titles,
-collection filter, count indicators, player controls, version and track selection,
-media actions (including **Next Up**) and the public theme variables. Theme variables preview
-immediately; **Save** applies and stores every setting for the account. The reset
+The page controls the navigation bar's buttons, the home carousel, its shape and
+indicators, home library titles, collection filter, count indicators, player controls,
+version and track selection, media actions (including **Next Up**) and the public theme
+variables. Theme variables preview immediately; **Save** applies and stores every setting for the account. The reset
 beside one theme variable clears only that variable's saved value. **Reset to
 defaults** restores the whole form; use **Save** to keep those defaults for the account.
 When saved settings exist, **Delete saved settings** removes only LumaaGlaass's
@@ -83,7 +85,7 @@ The built-in **Recommended** profile matches the suggested choices shown here:
 
 | Area | Recommended settings |
 | --- | --- |
-| Theme | Home carousel as a card with dots and progress, library-only recent titles, mixed-collection filter and hidden count indicators on |
+| Theme | Separate navigation bar buttons, home carousel as a card with dots and progress, library-only recent titles, mixed-collection filter and hidden count indicators on |
 | Player controls | Version and episode switchers on |
 | Versions and tracks | Native |
 | Thumbnails | Movies, series, seasons, collections, libraries and folders hidden; episodes use Information |
@@ -137,6 +139,21 @@ account. Leaving `preferences` out preserves the existing manual configuration e
 
 Administrators can open another user's preferences from that user's settings.
 Jellyfin remains responsible for enforcing who may update each account.
+
+## Navigation bar
+
+`headerButtons` sets how the bar shows its buttons (SyncPlay, cast, search and the user
+menu), in the main script loader or on the settings page (**Navigation bar buttons**). A
+missing or invalid value uses `'separate'`:
+
+| Value | Buttons |
+| --- | --- |
+| `'separate'` (default) | One round button each |
+| `'group'` | One capsule, like the menu's |
+| `'menu'` | In the menu's capsule, after the libraries |
+
+On narrow windows, where a button opens the menu as a drawer, and next to a back button,
+`'menu'` looks like `'group'`. Jellyfin's legacy and TV layouts keep separate buttons.
 
 ## Home carousel
 
