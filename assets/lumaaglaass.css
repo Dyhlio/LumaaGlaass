@@ -6585,9 +6585,9 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
         }
     }
 
-    /* Glass - Flat and icon buttons take the control blur on hover; header buttons have their own
+    /* Glass - Flat and icon buttons take the control blur with that surface; header buttons have their own
        glass (Navigation). */
-    :is(.button-flat,.paper-icon-button-light:not(:disabled):not([aria-disabled="true"])):not(.headerButton):hover {
+    :is(.button-flat,.paper-icon-button-light:not(:disabled):not([aria-disabled="true"])):not(.headerButton):is(:hover,:focus-visible,.show-focus:focus) {
         -webkit-backdrop-filter: blur(var(--lg-blur-control)) !important;
         backdrop-filter: blur(var(--lg-blur-control)) !important;
     }
