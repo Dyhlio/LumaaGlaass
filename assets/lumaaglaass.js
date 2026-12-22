@@ -1322,16 +1322,20 @@
     let settingsPendingTimer = settingsPending ? setTimeout(releaseSettings, 2000) : 0;
     function releaseSettings() {
         settingsPending = false;
+        pendingSession = sessionKey(currentClient());
         schedule();
     }
-    // Hold - A sign-in without a reload: marked at once, since the pass of this frame has already run.
+    // Hold - Settings asked for a user not waited for yet: the first wait keeps its end, a sign-in without
+    // a reload starts one, marked at once since the pass of this frame has already run.
     function holdForSettings() {
         const key = sessionKey(currentClient());
         if (key === pendingSession) return;
         pendingSession = key;
-        settingsPending = true;
-        clearTimeout(settingsPendingTimer);
-        settingsPendingTimer = setTimeout(releaseSettings, 2000);
+        if (!settingsPending) {
+            settingsPending = true;
+            clearTimeout(settingsPendingTimer);
+            settingsPendingTimer = setTimeout(releaseSettings, 2000);
+        }
         syncSettingsPending(enabled(), key);
     }
     function syncSettingsPending(on, key) {
