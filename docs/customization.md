@@ -550,7 +550,7 @@ html:root {
 | Softer or rounder corners | `--lg-radius-scale: 0.5;` or `--lg-radius-scale: 1.5;` |
 | More opaque glass | `--lg-surface: rgba(30, 30, 32, 0.7);` |
 | Lighter blur, or none | `--lg-blur-control: 8px;` `--lg-blur-panel: 12px;` (or `0px` for both) |
-| Snappier or calmer motion | `--lg-duration: 0.12s;` `--lg-duration-slow: 0.3s;` (double them for calmer) |
+| Snappier or calmer motion | `--lg-duration: 0.12s;` `--lg-duration-slow: 0.3s;` or, calmer, `0.4s` and `1s` |
 | Tighter page layout | `--lg-space-gutter: 16px;` `--lg-space-header-gap: 20px;` |
 | Taller or shorter home banner | `--lg-hero-max-height: 90vh;` (more of the image) or `70vh` (more rows in view) |
 | Bigger or smaller posters in grids | `--lg-poster-min-width: 240px;` (fewer per row) or `150px` (more per row) |
@@ -578,7 +578,7 @@ html:root {
 | `--lg-surface-artwork-veil` | `rgba(30, 30, 32, 0.6)` | Darkening behind actions drawn over posters |
 | `--lg-edge` / `--lg-edge-open` | white `0.12` / `0.24` | Borders and dividers, then the edge of open menus and focused fields |
 | `--lg-blur-control` / `--lg-blur-panel` | `18px` / `32px` | Blur behind buttons and fields, then behind cards, panels, menus and tooltips |
-| `--lg-blur-backdrop` | `12px` | Blur of the background artwork |
+| `--lg-blur-backdrop` | `12px` (`6px` on phones) | Blur of the background artwork; a value you set applies to phones too |
 | `--lg-shadow-panel` / `--lg-shadow-card` | — | Depth of floating panels (menus, dialogs), then of cards on the page; lighten both together |
 
 ### Shape
@@ -601,7 +601,7 @@ set directly, such as `--lg-radius: 6px;`, replaces that role at every scale.
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `--lg-space-gutter` | `clamp(16px, 3.4vw, 64px)` | Side inset of every page |
+| `--lg-space-gutter` | `clamp(16px, 3.4vw, 64px)` | Side inset of every page; `16px` on windows up to `900px` unless you set it |
 | `--lg-space-header-gap` | `32px` | Distance between the navigation bar and the first block of every page |
 | `--lg-space-button-group` | `8px` | Space between neighbouring buttons |
 | `--lg-space-option` / `--lg-space-popup` | `2px` / `6px` | Space between menu rows, then inside menus |
@@ -609,7 +609,7 @@ set directly, such as `--lg-radius: 6px;`, replaces that role at every scale.
 | `--lg-size-action` / `--lg-size-option` | `44px` / `44px` | Round actions, then menu rows; keep at least `44px` for touch |
 | `--lg-hero-max-height` | auto | Maximum height of the home banner as a share of the window, such as `70vh` (more rows in view) or `90vh` (more of the image). The banner grows toward the 16:9 shape of the backdrops up to it and never cuts its text; phones keep `500px`. Auto keeps its base height (`820px` on wide windows) and lets taller windows reach `75vh`. The settings page sets it in `5vh` steps |
 | `--lg-page-card-height` | `304px` | Height of the library and collection page card |
-| `--lg-cast-width` | `clamp(112px, 10vw, 180px)` | Width of cast cards on details pages |
+| `--lg-cast-width` | `clamp(112px, 10vw, 180px)` | Width of cast cards on details pages; `clamp(112px, 30vw, 144px)` on phones unless you set it |
 | `--lg-poster-min-width` | unset | Minimum width of each poster, its spacing included, in library grids (posters and albums), collections and a series' seasons. Each row holds as many as fit and stretches them to its full width: at least three per row in a library and two elsewhere, and never under `80px`. Unset, libraries keep Jellyfin's own columns, collections `180px` and seasons `160px`. The settings page shows it as **Auto** while unset and sets it in `10px` steps from `80px` |
 
 ### Text
