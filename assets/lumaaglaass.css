@@ -3030,14 +3030,13 @@ html[data-lg-header-buttons="menu"] header.MuiAppBar-root > .MuiToolbar-root:fir
 
 /* Navigation - lg-has-legacy-header (script): a legacy header outside the player exists, as in
    every layout (hidden in the modern one); body.withSectionTabs: Jellyfin shows its tabs. */
-html.lg-has-legacy-header body .absolutePageTabContent {
+html.lg-has-legacy-header:not(.lg-has-header-gap) body .absolutePageTabContent {
     top: var(--lg-legacy-header-bottom) !important;
 }
 
-@media (max-width: 1000px) {
-    html body.withSectionTabs .absolutePageTabContent {
-        top: var(--lg-legacy-header-bottom) !important;
-    }
+/* Navigation - Below the modern bar, whose second row holds the Live TV views. */
+html.lg-has-header-gap body .absolutePageTabContent {
+    top: var(--lg-page-start) !important;
 }
 
 @media (max-height: 26em) and (max-width: 1000px) and (orientation: landscape) {
