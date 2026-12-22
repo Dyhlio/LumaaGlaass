@@ -2548,6 +2548,12 @@ html.lg-has-page-card-backdrop .backgroundContainer {
     }
 }
 
+/* Backdrops - A banner without a frame melts into this layer: the overscan keeps its darker blurred
+   edges, twice the blur wide, out of the page. */
+html.lg-has-frameless-hero .backgroundContainer::before {
+    inset: calc(var(--lg-blur-backdrop) * -8);
+}
+
 html.lg-has-last-backdrop .page:not(.hide):not([hidden]) {
     background-color: transparent !important;
 }
@@ -3874,6 +3880,41 @@ html body .cardImageContainer.defaultCardBackground {
 
 .lg-hero-scrim {
     background: rgba(12,16,23,.4);
+}
+
+/* Home - Shapes (homeCarouselShape): without the card's frame, the artwork spans the page and melts
+   into its backdrop, on every side (fade), or from the top of the page to a soft bottom (full). */
+.lg-hero:is([data-lg-hero-shape="fade"],[data-lg-hero-shape="full"]) {
+    --lg-hero-artwork-top: 0px;
+    --lg-hero-fade-top: clamp(90px, 11vw, 180px);
+    --lg-hero-fade-side: clamp(36px, 13vw, 240px);
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+
+    /* Full - The artwork starts above the banner's box, at the top of the page, under the floating bar;
+       the box keeps its size in every shape, so the text and the rows stay in place. */
+    &[data-lg-hero-shape="full"] {
+        --lg-hero-artwork-top: calc(-1 * var(--lg-legacy-header-bottom));
+        --lg-hero-fade-top: 0px;
+        --lg-hero-fade-side: 0px;
+
+        html.lg-has-header-gap & {
+            --lg-hero-artwork-top: calc(-1 * (var(--lg-page-start) + var(--lg-content-top,64px)));
+        }
+    }
+
+    /* Artwork - The fades are eased: a straight one shows where it starts. */
+    & > :is(.lg-hero-backdrops,.lg-hero-scrim) {
+        --lg-hero-fade-x: linear-gradient(to right, transparent, rgb(0 0 0 / .16) calc(var(--lg-hero-fade-side) * .25), rgb(0 0 0 / .5) calc(var(--lg-hero-fade-side) * .5), rgb(0 0 0 / .84) calc(var(--lg-hero-fade-side) * .75), black var(--lg-hero-fade-side), black calc(100% - var(--lg-hero-fade-side)), rgb(0 0 0 / .84) calc(100% - var(--lg-hero-fade-side) * .75), rgb(0 0 0 / .5) calc(100% - var(--lg-hero-fade-side) * .5), rgb(0 0 0 / .16) calc(100% - var(--lg-hero-fade-side) * .25), transparent);
+        --lg-hero-fade-y: linear-gradient(to bottom, transparent, rgb(0 0 0 / .16) calc(var(--lg-hero-fade-top) * .25), rgb(0 0 0 / .5) calc(var(--lg-hero-fade-top) * .5), rgb(0 0 0 / .84) calc(var(--lg-hero-fade-top) * .75), black var(--lg-hero-fade-top), black 38%, rgb(0 0 0 / .84) 54%, rgb(0 0 0 / .5) 69%, rgb(0 0 0 / .16) 85%, transparent);
+        inset: var(--lg-hero-artwork-top) calc(-1 * var(--lg-space-gutter)) 0;
+        -webkit-mask-image: var(--lg-hero-fade-x), var(--lg-hero-fade-y);
+        -webkit-mask-composite: source-in;
+        mask-image: var(--lg-hero-fade-x), var(--lg-hero-fade-y);
+        mask-composite: intersect;
+    }
 }
 
 .lg-hero-content {

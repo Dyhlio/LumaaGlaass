@@ -6,19 +6,20 @@
     // =====================================================================
     // Configuration
     // =====================================================================
-    // Options - window.LumaaGlaassOptions = { preferences, homeCarousel, homeCarouselIndicators, homeCarouselProgress,
-    // homeLibraryNamesOnly, collectionFilter }: true or false, 'dots' or 'segments' for the indicators.
+    // Options - window.LumaaGlaassOptions = { preferences, homeCarousel, homeCarouselShape (SHAPES),
+    // homeCarouselIndicators (INDICATORS), homeCarouselProgress, homeLibraryNamesOnly, collectionFilter }.
     // Docs: customization.md#home-carousel, #home-library-titles, #collection-filter, #settings-page.
     const defaults = {
-        preferences: false, homeCarousel: true, homeCarouselIndicators: 'dots', homeCarouselProgress: true,
-        homeLibraryNamesOnly: false, collectionFilter: true
+        preferences: false, homeCarousel: true, homeCarouselShape: 'card', homeCarouselIndicators: 'dots',
+        homeCarouselProgress: true, homeLibraryNamesOnly: false, collectionFilter: true
     };
     const configured = window.LumaaGlaassOptions || {};
     const flag = (value, fallback) => typeof value === 'boolean' ? value : fallback;
     const choice = (value, fallback, allowed) => allowed.includes(value) ? value : fallback;
-    const INDICATORS = ['dots', 'segments'];
+    const SHAPES = ['card', 'fade', 'full'], INDICATORS = ['dots', 'segments'];
     const loaderSettings = Object.freeze({
         homeCarousel: flag(configured.homeCarousel, defaults.homeCarousel),
+        homeCarouselShape: choice(configured.homeCarouselShape, defaults.homeCarouselShape, SHAPES),
         homeCarouselIndicators: choice(configured.homeCarouselIndicators, defaults.homeCarouselIndicators, INDICATORS),
         homeCarouselProgress: flag(configured.homeCarouselProgress, defaults.homeCarouselProgress),
         homeLibraryNamesOnly: flag(configured.homeLibraryNamesOnly, defaults.homeLibraryNamesOnly),
@@ -47,6 +48,7 @@
     function applyCoreSettings(values) {
         const next = values ? Object.freeze({
             homeCarousel: flag(values.homeCarousel, loaderSettings.homeCarousel),
+            homeCarouselShape: choice(values.homeCarouselShape, loaderSettings.homeCarouselShape, SHAPES),
             homeCarouselIndicators: choice(values.homeCarouselIndicators, loaderSettings.homeCarouselIndicators, INDICATORS),
             homeCarouselProgress: flag(values.homeCarouselProgress, loaderSettings.homeCarouselProgress),
             homeLibraryNamesOnly: flag(values.homeLibraryNamesOnly, loaderSettings.homeLibraryNamesOnly),
@@ -54,7 +56,7 @@
         }) : loaderSettings;
         if (next.homeCarousel !== settings.homeCarousel) clearHome();
         settings = next;
-        syncHeroIndicators();
+        syncHeroLook();
         syncHeroProgress();
         schedule();
     }
@@ -805,6 +807,7 @@
         heroParts = null;
         clearTimeout(clock);
         document.documentElement.classList.toggle('lg-has-home-backdrop', false);
+        document.documentElement.classList.toggle('lg-has-frameless-hero', false);
         // Off home, search and settings keep the session's last backdrop in the same variable.
         if (!document.documentElement.classList.contains('lg-has-last-backdrop')) setBackdrop('--lg-backdrop', '');
         hovered = touching = false;
@@ -1029,18 +1032,21 @@
                 suppressClickUntil = 0;
             }
         }, true);
-        syncHeroIndicators();
+        syncHeroLook();
         return hero;
     }
-    // Indicators - Changed in place: account settings can arrive while the banner loads, and a rebuild
-    // would start that load again.
-    function syncHeroIndicators() {
-        hero?.classList.toggle('lg-has-segments', settings.homeCarouselIndicators === 'segments');
+    // Look - Shape and indicators change in place: account settings can arrive while the banner loads,
+    // and a rebuild would start that load again.
+    function syncHeroLook() {
+        if (!hero) return;
+        setAttribute(hero, 'data-lg-hero-shape', settings.homeCarouselShape);
+        document.documentElement.classList.toggle('lg-has-frameless-hero', settings.homeCarouselShape !== 'card');
+        hero.classList.toggle('lg-has-segments', settings.homeCarouselIndicators === 'segments');
     }
-    // Sharpness - A backdrop covers the banner: it fills its width, or its height when the banner is
-    // narrower than 16:9 (phones). Device pixels count up to a ratio of 2; a hidden page uses the window.
-    function slideImageWidth() {
-        const box = hero.getBoundingClientRect();
+    // Sharpness - A backdrop covers its layer, not always the banner's size: its width, or its height when
+    // narrower than 16:9 (phones). Pixel ratios count up to 2; a hidden page uses the window.
+    function slideImageWidth(backdrops) {
+        const box = backdrops.getBoundingClientRect();
         const width = box.width || document.documentElement.clientWidth;
         const needed = Math.max(width, box.height * 16 / 9) * Math.min(window.devicePixelRatio || 1, 2);
         return SLIDE_WIDTHS.find(size => size >= needed) || SLIDE_WIDTHS[SLIDE_WIDTHS.length - 1];
@@ -1048,8 +1054,9 @@
     function fillHero() {
         const backdrops = element('div', 'lg-hero-backdrops');
         backdrops.setAttribute('aria-hidden', 'true');
-        slideWidth = slideImageWidth();
         backdrops.append(...items.map(() => element('div')));
+        hero.append(backdrops, element('div', 'lg-hero-scrim'));
+        slideWidth = slideImageWidth(backdrops);
         const parts = {
             slides: [...backdrops.children], kicker: element('div', 'lg-hero-kicker'), title: element('a'),
             meta: element('div', 'lg-hero-meta'), overview: element('p', 'lg-hero-overview'),
@@ -1099,7 +1106,7 @@
         controls.append(dots, parts.pause);
         parts.status.setAttribute('role', 'status');
         parts.status.hidden = true;
-        hero.append(backdrops, element('div', 'lg-hero-scrim'), inner, controls, parts.status);
+        hero.append(inner, controls, parts.status);
         heroParts = parts;
     }
     // Labels - Written by every render and language pass, so a language change needs no rebuild.

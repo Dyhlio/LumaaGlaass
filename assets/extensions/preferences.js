@@ -80,6 +80,7 @@
             SettingsTheme: 'Theme',
             SettingsHomeCarousel: 'Home carousel',
             SettingsHomeCarouselHelp: 'Rotating artwork on the home page. Off, a still media background remains.',
+            SettingsHomeCarouselShape: 'Carousel shape',
             SettingsHomeCarouselIndicators: 'Carousel indicators',
             SettingsHomeCarouselProgress: 'Carousel progress',
             SettingsHomeCarouselProgressHelp: 'The current slide’s bar fills until the next one. Off, it stays full.',
@@ -127,6 +128,9 @@
             SettingsModeHide: 'Hidden',
             SettingsModePanel: 'Panel',
             SettingsModeDialog: 'Dialog',
+            SettingsModeCard: 'Card',
+            SettingsModeFade: 'Fade',
+            SettingsModeFull: 'Full width',
             SettingsModeDots: 'Dots',
             SettingsModeSegments: 'Segments',
             SettingsExternal: 'Loaded by the server’s Custom JavaScript or CSS, which sets it for every account. ' +
@@ -272,6 +276,7 @@
             SettingsTheme: 'Thème',
             SettingsHomeCarousel: 'Carrousel d’accueil',
             SettingsHomeCarouselHelp: 'Images défilantes sur l’accueil. Désactivé, un fond fixe reste affiché.',
+            SettingsHomeCarouselShape: 'Forme du carrousel',
             SettingsHomeCarouselIndicators: 'Indicateurs du carrousel',
             SettingsHomeCarouselProgress: 'Progression du carrousel',
             SettingsHomeCarouselProgressHelp: 'La barre de l’image en cours se remplit jusqu’à la suivante. Désactivé, elle reste pleine.',
@@ -319,6 +324,9 @@
             SettingsModeHide: 'Masqué',
             SettingsModePanel: 'Panneau',
             SettingsModeDialog: 'Fenêtre',
+            SettingsModeCard: 'Carte',
+            SettingsModeFade: 'Fondu',
+            SettingsModeFull: 'Pleine largeur',
             SettingsModeDots: 'Points',
             SettingsModeSegments: 'Segments',
             SettingsExternal: 'Chargé par le JavaScript ou le CSS personnalisé du serveur, qui le fixe pour tous les ' +
@@ -468,6 +476,7 @@
     // Recommended - Explicit per-account starting choices; it does not set public theme variables.
     const RECOMMENDED_VALUES = Object.freeze({
         homeCarousel: true,
+        homeCarouselShape: 'card',
         homeCarouselIndicators: 'dots',
         homeCarouselProgress: true,
         homeLibraryNamesOnly: true,
@@ -502,7 +511,9 @@
     });
     const MODE_LABELS = {
         native: 'SettingsModeNative', details: 'SettingsModeDetails', hide: 'SettingsModeHide',
-        panel: 'SettingsModePanel', dialog: 'SettingsModeDialog', dots: 'SettingsModeDots', segments: 'SettingsModeSegments'
+        panel: 'SettingsModePanel', dialog: 'SettingsModeDialog',
+        card: 'SettingsModeCard', fade: 'SettingsModeFade', full: 'SettingsModeFull',
+        dots: 'SettingsModeDots', segments: 'SettingsModeSegments'
     };
     // Fields - One control each, by its path in the saved object: choices make a select, no choices a
     // switch; asset names the file it loads (Assets).
@@ -513,6 +524,9 @@
             title: 'SettingsTheme', fields: [
                 {
                     path: 'homeCarousel', label: 'SettingsHomeCarousel', help: 'SettingsHomeCarouselHelp'
+                },
+                {
+                    path: 'homeCarouselShape', label: 'SettingsHomeCarouselShape', choices: ['card', 'fade', 'full']
                 },
                 {
                     path: 'homeCarouselIndicators', label: 'SettingsHomeCarouselIndicators', choices: ['dots', 'segments']
@@ -893,6 +907,7 @@
         if (!preferencesPage) applyThemeVariables(activePreferences?.theme);
         host.applyCore(activePreferences ? {
             homeCarousel: activePreferences.homeCarousel,
+            homeCarouselShape: activePreferences.homeCarouselShape,
             homeCarouselIndicators: activePreferences.homeCarouselIndicators,
             homeCarouselProgress: activePreferences.homeCarouselProgress,
             homeLibraryNamesOnly: activePreferences.homeLibraryNamesOnly,

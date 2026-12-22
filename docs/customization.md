@@ -27,7 +27,7 @@ go after the main theme import.
 | Option | What it does | Where to add it |
 | --- | --- | --- |
 | [Settings page](#settings-page) | Choose theme appearance and optional features for this account | Enable `preferences: true` in main Custom JavaScript |
-| [Home carousel](#home-carousel) | Choose dots or segments under the home banner, or hide it while keeping a still media background | Main Custom JavaScript options |
+| [Home carousel](#home-carousel) | Choose the home banner's shape and indicators, or hide it while keeping a still media background | Main Custom JavaScript options |
 | [Home library titles](#home-library-titles) | Show only the library name on Recently Added rows | Main Custom JavaScript options |
 | [Collection filter](#collection-filter) | Show all items, movies only, or series only; enabled by default | Main Custom JavaScript options |
 | [Media actions](#media-actions) | Configure native, information or hidden shortcuts by media type and context | Custom JavaScript |
@@ -49,15 +49,15 @@ display preferences, so they follow the account on every device. The browser
 cache only applies the last saved choice while the server answer is loading.
 
 An account with no saved choices starts with the built-in **Recommended** profile,
-except for `homeCarousel`, `homeCarouselIndicators`, `homeCarouselProgress`,
-`homeLibraryNamesOnly` and `collectionFilter` when the main loader changes them from
-their defaults (such as `homeCarousel: false`): those start from the loader's value,
-and each account can still change them. A loader that repeats the defaults, like the
-README one, keeps the Recommended profile.
+except for `homeCarousel`, `homeCarouselShape`, `homeCarouselIndicators`,
+`homeCarouselProgress`, `homeLibraryNamesOnly` and `collectionFilter` when the main
+loader changes them from their defaults (such as `homeCarousel: false`): those start
+from the loader's value, and each account can still change them. A loader that repeats
+the defaults, like the README one, keeps the Recommended profile.
 Existing saved settings are preserved. **Reset to defaults** restores these
 starting settings and clears custom theme-variable overrides.
 
-The page controls the home carousel and its indicators, home library titles,
+The page controls the home carousel, its shape and indicators, home library titles,
 collection filter, count indicators, player controls, version and track selection,
 media actions (including **Next Up**) and the public theme variables. Theme variables preview
 immediately; **Save** applies and stores every setting for the account. The reset
@@ -83,7 +83,7 @@ The built-in **Recommended** profile matches the suggested choices shown here:
 
 | Area | Recommended settings |
 | --- | --- |
-| Theme | Home carousel with dots and progress, library-only recent titles, mixed-collection filter and hidden count indicators on |
+| Theme | Home carousel as a card with dots and progress, library-only recent titles, mixed-collection filter and hidden count indicators on |
 | Player controls | Version and episode switchers on |
 | Versions and tracks | Native |
 | Thumbnails | Movies, series, seasons, collections, libraries and folders hidden; episodes use Information |
@@ -167,6 +167,16 @@ it, while a finger touches it and while keyboard focus is inside it. The pause
 button after the dots stops it until pressed again or until the page reloads.
 When the system asks for reduced motion, the carousel never advances on its own
 and the pause button is hidden.
+
+`homeCarouselShape` sets the shape of the banner, in the same loader or on the settings
+page (**Carousel shape**). Its height, its text and the rows below stay where they are. A
+missing or invalid value uses `'card'`:
+
+| Value | Shape |
+| --- | --- |
+| `'card'` (default) | A framed card with rounded corners |
+| `'fade'` | No frame; the artwork melts into the page on every side |
+| `'full'` | The artwork spans the page, from its top edge under the navigation bar, and melts into it at the bottom |
 
 The current slide's indicator fills until the next one, and stops while the carousel
 waits; with reduced motion it stays full. Set `homeCarouselProgress: false` in the same

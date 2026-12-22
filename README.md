@@ -79,6 +79,7 @@ scripts:
     window.LumaaGlaassOptions = {
         preferences: false,
         homeCarousel: true,
+        homeCarouselShape: 'card',
         homeCarouselIndicators: 'dots',
         homeCarouselProgress: true,
         homeLibraryNamesOnly: false,
@@ -102,10 +103,14 @@ scripts:
 
 The configuration above shows the exact defaults: `preferences` and
 `homeLibraryNamesOnly` are `false`, `homeCarousel`, `homeCarouselProgress` and
-`collectionFilter` are `true`, and `homeCarouselIndicators` is `'dots'`. Set
+`collectionFilter` are `true`, `homeCarouselShape` is `'card'` and
+`homeCarouselIndicators` is `'dots'`. Set
 `homeCarousel: false` in this loader to hide the home carousel while keeping a
 still media background, then save and fully reload. See [Home carousel](docs/customization.md#home-carousel)
 for background behavior. No additional loader is needed.
+
+Set `homeCarouselShape` to `'fade'` to melt the carousel's artwork into the page, or
+to `'full'` to show it across the whole page, under the navigation bar.
 
 Set `homeCarouselIndicators: 'segments'` to show the carousel's slides as thin
 bars instead of dots, and `homeCarouselProgress: false` to keep the current one
