@@ -707,10 +707,10 @@
         }
         return list;
     };
-    // Random items - A one-item probe gives the total, then a window at a random index reaches the
-    // whole catalog even when a client ignores random sorting.
+    // Random items - A one-item probe gives the total, then a window at a random index reaches the whole
+    // catalog even when a server ignores random sorting. Both sort the same: Polyfin draws among fewer titles.
     async function randomItems(api, userId, query, limit) {
-        const probe = await api.getItems(userId, { ...query, Limit: 1 });
+        const probe = await api.getItems(userId, { ...query, SortBy: 'Random', Limit: 1 });
         if (!probe?.Items?.length) return [];
         const start = Math.floor(Math.random() * Math.max(1, (probe.TotalRecordCount || 0) - limit + 1));
         const result = await api.getItems(userId, { ...query, SortBy: 'Random', StartIndex: start, Limit: limit });
