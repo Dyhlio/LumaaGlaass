@@ -898,7 +898,7 @@ html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiBu
 
 .formDialogHeaderTitle {
     font-weight: bold !important;
-    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
 }
 
 /* Panels - MUI drawers, menus, library popovers, dialogs and tooltips share the panel glass; each
@@ -1426,7 +1426,7 @@ body .dialog.formDialog .dialogContentInner {
 }
 
 .mediaSourceIndicator {
-    left: 0.5em;
+    inset-inline: .5em auto;
     top: 0.5em;
 }
 
@@ -1622,7 +1622,7 @@ body .dialog.formDialog .dialogContentInner {
 }
 
 .layout-mobile .innerCardFooterClear {
-    padding-right: 24px !important;
+    padding-inline-end: 24px !important;
 }
 
 @media (max-width: 75em) {
@@ -2280,8 +2280,9 @@ html[data-theme="dark"] .settingsContainer .MuiFormHelperText-root.MuiFormHelper
     text-shadow: none !important;
 }
 
-[dir=ltr] .playerStats-stats {
-    padding: 1em 3em 2em 2em;
+[dir] .playerStats-stats {
+    padding-block: 1em 2em;
+    padding-inline: 2em 3em;
 }
 
 .playerStats-stat {
@@ -2307,8 +2308,9 @@ html[data-theme="dark"] .settingsContainer .MuiFormHelperText-root.MuiFormHelper
     margin: 10px;
 }
 
-[dir="ltr"] .upNextContainer {
-    margin: 0px 2em 10.4em 0px;
+[dir] .upNextContainer {
+    margin-block: 0 10.4em;
+    margin-inline: 0 2em;
 }
 
 .nowPlayingPageImage {
@@ -4608,7 +4610,7 @@ html.lg-has-library-card header.MuiAppBar-root > .MuiToolbar-root:nth-child(2) .
     body .alphaPicker-fixed-right {
         top: calc(50% + var(--lg-header-bottom,55px) / 2) !important;
         bottom: auto !important;
-        right: 4px !important;
+        inset-inline: auto 4px !important;
         transform: translateY(-50%);
     }
 
