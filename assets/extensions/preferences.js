@@ -1069,6 +1069,8 @@
         const container = element('div', 'lg-preferences padded-left padded-right padded-bottom-page padded-top');
         container.id = 'lg-preferences';
         const form = element('form', 'readOnlyContent');
+        // The browser's own check would refuse valid values between two steps, and the profile address.
+        form.noValidate = true;
         const fields = element('fieldset', 'lg-preferences-fields');
         fields.disabled = true;
         const own = sameId(userId, api.getCurrentUserId());
@@ -1617,7 +1619,8 @@
         const values = {}, invalid = [];
         for (const entry of state.theme.values()) {
             const value = themeEntryValue(entry);
-            const bad = Boolean(value) && !entry.variable.type.valid(value, entry.variable);
+            const { badInput, rangeUnderflow } = entry.input.validity;
+            const bad = badInput || rangeUnderflow || (Boolean(value) && !entry.variable.type.valid(value, entry.variable));
             if (bad) invalid.push(entry.input);
             else if (value) values[entry.variable.name] = value;
             if (bad) setAttribute(entry.input, 'aria-invalid', 'true');
