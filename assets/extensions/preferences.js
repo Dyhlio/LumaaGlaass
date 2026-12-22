@@ -814,8 +814,8 @@
     const MANAGED = Symbol.for('lumaaGlaass.managed');
     function externalAsset(asset) {
         const node = document.getElementById(asset.id);
-        if (node) return !node.hasAttribute('data-lg-managed');
-        if (asset.key) return Boolean(window[asset.key]) && !window[asset.global]?.[MANAGED];
+        if (node && !node.hasAttribute('data-lg-managed')) return true;
+        if (asset.key) return !node && Boolean(window[asset.key]) && !window[asset.global]?.[MANAGED];
         for (const sheet of document.styleSheets) {
             if (sheet.ownerNode instanceof Element && sheet.ownerNode.hasAttribute('data-lg-managed')) continue;
             let rules;
