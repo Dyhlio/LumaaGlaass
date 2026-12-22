@@ -49,8 +49,9 @@
             SettingsIntro: 'Choose the LumaaGlaass features for this account. They are saved on the server and follow ' +
                 'the account on every device.',
             SettingsProfiles: 'Profiles',
-            SettingsProfilesHelp: 'Apply the recommended settings, import a JSON profile from a file or URL, or export the current settings. ' +
-                'URL imports need a CORS-enabled HTTP(S) endpoint. Save writes changes to the account; Recommended leaves theme variables unchanged.',
+            SettingsProfilesHelp: 'Apply the recommended settings, import a JSON profile from a file or URL, or export the current ' +
+                'settings. URL imports need a CORS-enabled HTTP(S) endpoint. Save writes changes to the account; ' +
+                'Recommended leaves theme variables unchanged.',
             SettingsProfile: 'Profile',
             SettingsProfileFileActions: 'JSON file',
             SettingsProfileRecommended: 'Recommended',
@@ -68,9 +69,11 @@
             SettingsProfileCustom: 'Custom',
             SettingsProfileImportedName: 'Imported profile',
             SettingsProfileApplied: 'Recommended settings loaded. Save to apply them to this account.',
-            SettingsProfileAppliedPartial: 'Recommended settings loaded. Some options are controlled by the server and were left unchanged.',
+            SettingsProfileAppliedPartial: 'Recommended settings loaded. Some options are controlled by the server and were left ' +
+                'unchanged.',
             SettingsProfileImported: 'Profile loaded into the form. Review it, then save to apply it.',
-            SettingsProfileImportedPartial: 'Profile loaded. Unsupported or invalid entries were ignored; review it before saving.',
+            SettingsProfileImportedPartial: 'Profile loaded. Unsupported, invalid or server-controlled entries were ignored; ' +
+                'review it before saving.',
             SettingsProfileExported: 'Profile downloaded.',
             SettingsProfileInvalid: 'This is not a supported LumaaGlaass profile.',
             SettingsProfileTooLarge: 'The profile exceeds the 256 KB size limit.',
@@ -149,13 +152,14 @@
                 'click is needed. It discards unsaved edits on this page and cannot be undone. Other Jellyfin preferences are kept.',
             SettingsDeleting: 'Deleting…',
             SettingsDeleted: 'Saved LumaaGlaass settings deleted. Default settings are now active.',
-            SettingsDeletedOther: 'Saved LumaaGlaass settings deleted. They apply the next time this account opens the web client.',
+            SettingsDeletedOther: 'Saved LumaaGlaass settings deleted. This account returns to its starting settings the next ' +
+                'time it opens the web client.',
             SettingsDeleteError: 'Could not confirm deletion. Reload the page and check this account’s settings before ' +
                 'trying again.',
             SettingsDeleteAll: 'Delete for every user',
             SettingsDeleteAllConfirm: 'Delete the saved LumaaGlaass settings of every user on this server now? Each account ' +
-                'returns to its starting settings the next time it opens the web client. This cannot be undone; other ' +
-                'Jellyfin preferences are kept.',
+                'returns to its starting settings the next time it opens the web client. It discards unsaved edits on ' +
+                'this page and cannot be undone; other Jellyfin preferences are kept.',
             SettingsDeletedAll: 'Saved LumaaGlaass settings deleted: {deleted} account(s); {untouched} account(s) had none.',
             SettingsDeletedAllFailed: '{failed} account(s) could not be changed: try again.',
             SettingsDeleteAllError: 'The user list could not be read: nothing was deleted.',
@@ -249,8 +253,9 @@
             SettingsIntro: 'Choisissez les fonctions LumaaGlaass de ce compte. Elles sont enregistrées sur le serveur et ' +
                 'suivent le compte sur tous les appareils.',
             SettingsProfiles: 'Profils',
-            SettingsProfilesHelp: 'Appliquez les réglages recommandés, importez un profil JSON depuis un fichier ou une URL, ou exportez les réglages actuels. ' +
-                'Une URL doit autoriser l’accès du navigateur (CORS) en HTTP(S). Enregistrer applique les changements au compte ; Recommandé conserve les variables du thème.',
+            SettingsProfilesHelp: 'Appliquez les réglages recommandés, importez un profil JSON depuis un fichier ou une URL, ou ' +
+                'exportez les réglages actuels. Une URL doit autoriser l’accès du navigateur (CORS) en HTTP(S). ' +
+                'Enregistrer applique les changements au compte ; Recommandé conserve les variables du thème.',
             SettingsProfile: 'Profil',
             SettingsProfileFileActions: 'Fichier JSON',
             SettingsProfileRecommended: 'Recommandé',
@@ -262,23 +267,26 @@
             SettingsProfileUrlRequired: 'Saisissez l’URL d’un profil.',
             SettingsProfileUrlInvalid: 'Saisissez une URL HTTP ou HTTPS valide, sans identifiants intégrés.',
             SettingsProfileUrlLoading: 'Chargement du profil depuis l’URL…',
-            SettingsProfileUrlReadError: 'Impossible de charger cette URL. Vérifiez qu’elle fournit du JSON et autorise l’accès du navigateur (CORS).',
-            SettingsProfileExport: 'Exporter JSON',
+            SettingsProfileUrlReadError: 'Impossible de charger cette URL. Vérifiez qu’elle fournit du JSON et autorise l’accès du ' +
+                'navigateur (CORS).',
+            SettingsProfileExport: 'Exporter en JSON',
             SettingsProfileActive: 'Réglages actuels : ',
             SettingsProfileCustom: 'Personnalisé',
             SettingsProfileImportedName: 'Profil importé',
             SettingsProfileApplied: 'Réglages recommandés chargés. Enregistrez pour les appliquer à ce compte.',
-            SettingsProfileAppliedPartial: 'Réglages recommandés chargés. Certaines options gérées par le serveur sont restées inchangées.',
+            SettingsProfileAppliedPartial: 'Réglages recommandés chargés. Certaines options gérées par le serveur sont restées ' +
+                'inchangées.',
             SettingsProfileImported: 'Profil chargé dans le formulaire. Vérifiez-le, puis enregistrez pour l’appliquer.',
-            SettingsProfileImportedPartial: 'Profil chargé. Les champs invalides ou non pris en charge ont été ignorés ; vérifiez avant d’enregistrer.',
+            SettingsProfileImportedPartial: 'Profil chargé. Les champs invalides, non pris en charge ou gérés par le serveur ont été ' +
+                'ignorés ; vérifiez avant d’enregistrer.',
             SettingsProfileExported: 'Profil téléchargé.',
-            SettingsProfileInvalid: 'Ce fichier n’est pas un profil LumaaGlaass pris en charge.',
+            SettingsProfileInvalid: 'Ce n’est pas un profil LumaaGlaass pris en charge.',
             SettingsProfileTooLarge: 'Le profil dépasse la taille maximale de 256 Ko.',
             SettingsProfileNoSettings: 'Le profil ne contient aucun réglage pris en charge.',
             SettingsProfileReadError: 'Impossible de lire le profil. Vérifiez qu’il s’agit d’un fichier JSON valide.',
             SettingsProfileExportError: 'Le profil n’a pas pu être exporté.',
             SettingsTheme: 'Thème',
-            SettingsHeaderButtons: 'Boutons de la barre du haut',
+            SettingsHeaderButtons: 'Boutons de la barre de navigation',
             SettingsHomeCarousel: 'Carrousel d’accueil',
             SettingsHomeCarouselHelp: 'Images défilantes sur l’accueil. Désactivé, un fond fixe reste affiché.',
             SettingsHomeCarouselShape: 'Forme du carrousel',
@@ -295,7 +303,7 @@
             SettingsPlayerControlsHelp: 'Boutons ajoutés au lecteur intégré.',
             SettingsVersions: 'Changement de version',
             SettingsEpisodes: 'Changement d’épisode',
-            SettingsSourceSelection: 'Version et pistes',
+            SettingsSourceSelection: 'Versions et pistes',
             SettingsSourceSelectionHelp: 'Choix de l’interface pour sélectionner les versions, les pistes audio et les ' +
                 'sous-titres sur les pages de détails.',
             SettingsSourceMode: 'Mode',
@@ -339,10 +347,10 @@
             SettingsModeSegments: 'Segments',
             SettingsExternal: 'Chargé par le JavaScript ou le CSS personnalisé du serveur, qui le fixe pour tous les ' +
                 'comptes. Retirez ce chargeur ou cet import pour le choisir ici.',
-            SettingsLoading: 'Chargement des paramètres…',
-            SettingsLoadError: 'Les paramètres n’ont pas pu être chargés. Vérifiez la connexion, puis réessayez.',
+            SettingsLoading: 'Chargement des réglages…',
+            SettingsLoadError: 'Les réglages n’ont pas pu être chargés. Vérifiez la connexion, puis réessayez.',
             SettingsRetry: 'Réessayer',
-            SettingsResetDefaults: 'Réinitialiser par défaut',
+            SettingsResetDefaults: 'Rétablir les réglages par défaut',
             SettingsDefaultsRestored: 'Réglages par défaut rétablis. Enregistrez pour les conserver.',
             SettingsDeleteSaved: 'Supprimer les réglages enregistrés',
             SettingsDeleteConfirm: 'Supprimer immédiatement les réglages LumaaGlaass enregistrés pour ce compte ? Aucun clic sur ' +
@@ -350,23 +358,24 @@
                 'pas être annulée et conserve les autres préférences Jellyfin.',
             SettingsDeleting: 'Suppression…',
             SettingsDeleted: 'Réglages LumaaGlaass supprimés. Les réglages par défaut sont maintenant actifs.',
-            SettingsDeletedOther: 'Réglages LumaaGlaass supprimés. Ils s’appliqueront à la prochaine ouverture du client ' +
-                'web par ce compte.',
+            SettingsDeletedOther: 'Réglages LumaaGlaass supprimés. Ce compte retrouvera ses réglages de départ à la prochaine ' +
+                'ouverture du client web.',
             SettingsDeleteError: 'Impossible de confirmer la suppression. Rechargez la page et vérifiez les réglages de ce ' +
                 'compte avant de réessayer.',
             SettingsDeleteAll: 'Supprimer pour tous les utilisateurs',
             SettingsDeleteAllConfirm: 'Supprimer immédiatement les réglages LumaaGlaass enregistrés de tous les utilisateurs ' +
                 'de ce serveur ? Chaque compte retrouvera ses réglages de départ à la prochaine ouverture du client web. ' +
-                'Cette action ne peut pas être annulée et conserve les autres préférences Jellyfin.',
+                'Cette action annule les modifications non enregistrées de cette page, ne peut pas être annulée et ' +
+                'conserve les autres préférences Jellyfin.',
             SettingsDeletedAll: 'Réglages LumaaGlaass supprimés : {deleted} compte(s) ; {untouched} compte(s) sans réglages ' +
                 'enregistrés.',
             SettingsDeletedAllFailed: '{failed} compte(s) n’ont pas pu être modifiés : réessayez.',
             SettingsDeleteAllError: 'La liste des utilisateurs n’a pas pu être lue : rien n’a été supprimé.',
             SettingsSaving: 'Enregistrement…',
-            SettingsSaved: 'Paramètres enregistrés.',
-            SettingsSavedOther: 'Paramètres enregistrés. Ils s’appliqueront à la prochaine ouverture du client web par cet ' +
+            SettingsSaved: 'Réglages enregistrés.',
+            SettingsSavedOther: 'Réglages enregistrés. Ils s’appliqueront à la prochaine ouverture du client web par cet ' +
                 'utilisateur.',
-            SettingsSaveError: 'Les paramètres n’ont pas pu être enregistrés. Veuillez réessayer.',
+            SettingsSaveError: 'Les réglages n’ont pas pu être enregistrés. Veuillez réessayer.',
             SettingsVariables: 'Variables du thème',
             SettingsVariablesHelp: 'Chaque couleur, effet de verre, coin, espacement et durée du thème. Un champ vide ou ' +
                 'réinitialisé garde la valeur du thème ; les changements s’affichent aussitôt, Enregistrer les garde. ' +
