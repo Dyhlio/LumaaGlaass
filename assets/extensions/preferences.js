@@ -488,82 +488,78 @@
         'mediaActions.mainButtons.series': 'details',
         'mediaActions.mainButtons.seasons': 'details'
     });
-    const recommendedMedia = path => RECOMMENDED_VALUES['mediaActions.' + path];
     const MODE_LABELS = {
         native: 'SettingsModeNative', details: 'SettingsModeDetails', hide: 'SettingsModeHide',
         panel: 'SettingsModePanel', dialog: 'SettingsModeDialog'
     };
     // Fields - One control each, by its path in the saved object: choices make a select, no choices a
-    // switch. requires names the switch that enables a field; asset, the file it loads (Assets).
+    // switch; asset names the file it loads (Assets).
     // Defaults are the Recommended profile, except the main options the loader sets itself (loaderChoices).
     const startingValue = path => typeof host.loaderChoices?.[path] === 'boolean' ? host.loaderChoices[path] : RECOMMENDED_VALUES[path];
     const PREFERENCE_SECTIONS = [
         {
             title: 'SettingsTheme', fields: [
                 {
-                    path: 'homeCarousel', label: 'SettingsHomeCarousel', help: 'SettingsHomeCarouselHelp',
-                    fallback: startingValue('homeCarousel')
+                    path: 'homeCarousel', label: 'SettingsHomeCarousel', help: 'SettingsHomeCarouselHelp'
                 },
                 {
                     path: 'homeLibraryNamesOnly', label: 'SettingsHomeLibraryNamesOnly',
-                    help: 'SettingsHomeLibraryNamesOnlyHelp', fallback: startingValue('homeLibraryNamesOnly')
+                    help: 'SettingsHomeLibraryNamesOnlyHelp'
                 },
                 {
-                    path: 'collectionFilter', label: 'SettingsCollectionFilter', help: 'SettingsCollectionFilterHelp',
-                    fallback: startingValue('collectionFilter')
+                    path: 'collectionFilter', label: 'SettingsCollectionFilter', help: 'SettingsCollectionFilterHelp'
                 },
                 {
                     path: 'hideCountIndicators', label: 'SettingsCountIndicators', help: 'SettingsCountIndicatorsHelp',
-                    fallback: RECOMMENDED_VALUES.hideCountIndicators, asset: 'countIndicators'
+                    asset: 'countIndicators'
                 }
             ]
         },
         {
             title: 'SettingsPlayerControls', help: 'SettingsPlayerControlsHelp', asset: 'playerControls', fields: [
-                { path: 'playerControls.versions', label: 'SettingsVersions', fallback: RECOMMENDED_VALUES['playerControls.versions'] },
-                { path: 'playerControls.episodes', label: 'SettingsEpisodes', fallback: RECOMMENDED_VALUES['playerControls.episodes'] }
+                { path: 'playerControls.versions', label: 'SettingsVersions' },
+                { path: 'playerControls.episodes', label: 'SettingsEpisodes' }
             ]
         },
         {
             title: 'SettingsSourceSelection', help: 'SettingsSourceSelectionHelp', asset: 'sourceSelection', fields: [
                 {
-                    path: 'sourceSelection.mode', label: 'SettingsSourceMode', choices: ['native', 'panel', 'dialog'],
-                    fallback: RECOMMENDED_VALUES['sourceSelection.mode']
+                    path: 'sourceSelection.mode', label: 'SettingsSourceMode', choices: ['native', 'panel', 'dialog']
                 }
             ]
         },
         {
             title: 'SettingsMediaActions', help: 'SettingsMediaActionsHelp', asset: 'mediaActions', fields: [
                 ...[
-                    ['thumbnails.movies', 'SettingsThumbnailsMovies', recommendedMedia('thumbnails.movies')],
-                    ['thumbnails.episodes', 'SettingsThumbnailsEpisodes', recommendedMedia('thumbnails.episodes')],
-                    ['thumbnails.series', 'SettingsThumbnailsSeries', recommendedMedia('thumbnails.series')],
-                    ['thumbnails.seasons', 'SettingsThumbnailsSeasons', recommendedMedia('thumbnails.seasons')],
-                    ['thumbnails.collections', 'SettingsThumbnailsCollections', recommendedMedia('thumbnails.collections')],
-                    ['thumbnails.libraries', 'SettingsThumbnailsLibraries', recommendedMedia('thumbnails.libraries')],
-                    ['thumbnails.folders', 'SettingsThumbnailsFolders', recommendedMedia('thumbnails.folders')],
-                    ['seasonEpisodeThumbnails', 'SettingsSeasonEpisodes', recommendedMedia('seasonEpisodeThumbnails')],
-                    ['nextUpThumbnails', 'SettingsNextUpEpisodes', recommendedMedia('nextUpThumbnails')],
-                    ['resumeThumbnails.home.movies', 'SettingsResumeHomeMovies', recommendedMedia('resumeThumbnails.home.movies')],
-                    ['resumeThumbnails.home.episodes', 'SettingsResumeHomeEpisodes', recommendedMedia('resumeThumbnails.home.episodes')],
-                    ['resumeThumbnails.elsewhere.movies', 'SettingsResumeElsewhereMovies', recommendedMedia('resumeThumbnails.elsewhere.movies')],
-                    ['resumeThumbnails.elsewhere.episodes', 'SettingsResumeElsewhereEpisodes', recommendedMedia('resumeThumbnails.elsewhere.episodes')],
-                    ['cornerButtons.movies', 'SettingsCornerMovies', recommendedMedia('cornerButtons.movies'), BUTTON_MODES],
-                    ['cornerButtons.episodes', 'SettingsCornerEpisodes', recommendedMedia('cornerButtons.episodes'), BUTTON_MODES],
-                    ['cornerButtons.series', 'SettingsCornerSeries', recommendedMedia('cornerButtons.series'), BUTTON_MODES],
-                    ['cornerButtons.seasons', 'SettingsCornerSeasons', recommendedMedia('cornerButtons.seasons'), BUTTON_MODES],
-                    ['cornerButtons.collections', 'SettingsCornerCollections', recommendedMedia('cornerButtons.collections'), BUTTON_MODES],
-                    ['cornerButtons.libraries', 'SettingsCornerLibraries', recommendedMedia('cornerButtons.libraries'), BUTTON_MODES],
-                    ['cornerButtons.folders', 'SettingsCornerFolders', recommendedMedia('cornerButtons.folders'), BUTTON_MODES],
-                    ['mainButtons.collections', 'SettingsMainButtonCollections', recommendedMedia('mainButtons.collections')],
-                    ['mainButtons.series', 'SettingsMainButtonSeries', recommendedMedia('mainButtons.series')],
-                    ['mainButtons.seasons', 'SettingsMainButtonSeasons', recommendedMedia('mainButtons.seasons')]
-                ].map(([path, label, fallback, choices = ACTION_MODES]) =>
-                    ({ path: 'mediaActions.' + path, label, choices, fallback }))
+                    ['thumbnails.movies', 'SettingsThumbnailsMovies'],
+                    ['thumbnails.episodes', 'SettingsThumbnailsEpisodes'],
+                    ['thumbnails.series', 'SettingsThumbnailsSeries'],
+                    ['thumbnails.seasons', 'SettingsThumbnailsSeasons'],
+                    ['thumbnails.collections', 'SettingsThumbnailsCollections'],
+                    ['thumbnails.libraries', 'SettingsThumbnailsLibraries'],
+                    ['thumbnails.folders', 'SettingsThumbnailsFolders'],
+                    ['seasonEpisodeThumbnails', 'SettingsSeasonEpisodes'],
+                    ['nextUpThumbnails', 'SettingsNextUpEpisodes'],
+                    ['resumeThumbnails.home.movies', 'SettingsResumeHomeMovies'],
+                    ['resumeThumbnails.home.episodes', 'SettingsResumeHomeEpisodes'],
+                    ['resumeThumbnails.elsewhere.movies', 'SettingsResumeElsewhereMovies'],
+                    ['resumeThumbnails.elsewhere.episodes', 'SettingsResumeElsewhereEpisodes'],
+                    ['cornerButtons.movies', 'SettingsCornerMovies', BUTTON_MODES],
+                    ['cornerButtons.episodes', 'SettingsCornerEpisodes', BUTTON_MODES],
+                    ['cornerButtons.series', 'SettingsCornerSeries', BUTTON_MODES],
+                    ['cornerButtons.seasons', 'SettingsCornerSeasons', BUTTON_MODES],
+                    ['cornerButtons.collections', 'SettingsCornerCollections', BUTTON_MODES],
+                    ['cornerButtons.libraries', 'SettingsCornerLibraries', BUTTON_MODES],
+                    ['cornerButtons.folders', 'SettingsCornerFolders', BUTTON_MODES],
+                    ['mainButtons.collections', 'SettingsMainButtonCollections'],
+                    ['mainButtons.series', 'SettingsMainButtonSeries'],
+                    ['mainButtons.seasons', 'SettingsMainButtonSeasons']
+                ].map(([path, label, choices = ACTION_MODES]) => ({ path: 'mediaActions.' + path, label, choices }))
             ]
         }
     ];
     const PREFERENCE_FIELDS = PREFERENCE_SECTIONS.flatMap(section => section.fields);
+    const validChoice = (field, value) => field.choices ? field.choices.includes(value) : typeof value === 'boolean';
     const nonNative = value => typeof value === 'string' ? value !== 'native' : Object.values(value).some(nonNative);
     // Assets - The optional files the settings load, by the element id their documented loaders use.
     // A script reads its options object when it runs and its key's stop() ends it; options() is null
@@ -760,8 +756,7 @@
             const value = isCornerButton && typeof legacyCornerButtons === 'string'
                 ? legacyCornerButtons
                 : readPath(saved, field.path);
-            const valid = field.choices ? field.choices.includes(value) : typeof value === 'boolean';
-            writePath(result, field.path, valid ? value : field.fallback);
+            writePath(result, field.path, validChoice(field, value) ? value : startingValue(field.path));
         }
         result.theme = normalizeTheme(saved?.theme);
         return result;
@@ -1116,7 +1111,7 @@
                     label.htmlFor = select.trigger.id;
                     select.sync();
                     row.append(label, select.shell);
-                    state.controls.set(field.path, { field, control, row, asset: field.asset || section.asset });
+                    state.controls.set(field.path, { field, control, asset: field.asset || section.asset });
                 } else {
                     row = element('label', 'lg-preference lg-preference-switch');
                     const text = element('span', 'lg-preference-text');
@@ -1127,7 +1122,7 @@
                     control.setAttribute('role', 'switch');
                     row.append(text, control);
                     control.id = id;
-                    state.controls.set(field.path, { field, control, row, asset: field.asset || section.asset });
+                    state.controls.set(field.path, { field, control, asset: field.asset || section.asset });
                 }
                 control.name = field.path;
                 block.append(row);
@@ -1224,15 +1219,13 @@
         return translate('SettingsProfileCustom');
     }
     function updateProfileStatus(state) {
-        if (state.profileStatus) setText(state.profileStatus, translate('SettingsProfileActive') + currentProfileName(state));
+        setText(state.profileStatus, translate('SettingsProfileActive') + currentProfileName(state));
     }
     function applyProfileSettings(state, settings) {
         let skipped = 0;
         for (const [path, { field, control }] of state.controls) {
             const value = readPath(settings, path);
             if (value === undefined) continue;
-            const valid = field.choices ? field.choices.includes(value) : typeof value === 'boolean';
-            if (!valid) continue;
             if (control.disabled) {
                 skipped++;
                 continue;
@@ -1272,8 +1265,7 @@
         for (const field of PREFERENCE_FIELDS) {
             const value = readPath(raw, field.path);
             if (value === undefined) continue;
-            const valid = field.choices ? field.choices.includes(value) : typeof value === 'boolean';
-            if (valid) {
+            if (validChoice(field, value)) {
                 writePath(settings, field.path, value);
                 accepted++;
             } else skipped = true;
@@ -1302,11 +1294,8 @@
         while (pending.length) {
             const [path, value] = pending.pop();
             if (PROFILE_FIELD_PATHS.has(path)) continue;
-            if (path === 'theme') {
-                if (value && typeof value === 'object' && !Array.isArray(value)) {
-                    for (const name of Object.keys(value)) if (!THEME_VARIABLES_BY_NAME.has(name)) skipped = true;
-                } else skipped = true;
-            } else if ((path === '' || PROFILE_FIELD_PREFIXES.has(path)) && value &&
+            if (path === 'theme') continue;
+            if ((path === '' || PROFILE_FIELD_PREFIXES.has(path)) && value &&
                 typeof value === 'object' && !Array.isArray(value)) {
                 for (const [key, child] of Object.entries(value)) pending.push([path ? path + '.' + key : key, child]);
             } else if (path) skipped = true;
@@ -1318,7 +1307,7 @@
             : '';
         return {
             name: safeName || translate('SettingsProfileImportedName'),
-            settings, skipped, accepted
+            settings, skipped
         };
     }
     function loadImportedProfile(state, payload) {
@@ -1426,7 +1415,7 @@
 
         state.profileBusy = true;
         const busyControls = [state.profileApply, state.profileImportButton, state.profileImport,
-            state.profileExport, state.profileUrlInput, state.profileUrlImport, state.submit].filter(Boolean);
+            state.profileExport, state.profileUrlInput, state.profileUrlImport, state.submit];
         const priorDisabled = busyControls.map(control => control.disabled);
         busyControls.forEach(control => { control.disabled = true; });
         setText(state.profileStatus, translate('SettingsProfileUrlLoading'));
@@ -1636,17 +1625,11 @@
             if (entry.variable.type.control === 'color' && !entry.set) setThemeEntry(entry, '');
         }
     }
-    // Controls - A field waits for the switch it requires; inactive dependent rows stay out of the
-    // way. A file the server loads locks its fields instead, with a note explaining why.
+    // Controls - A file the server loads locks its fields, with a note explaining why.
     function syncPreferenceControls(state) {
         const locked = new Map();
         for (const asset of state.notes.keys()) locked.set(asset, externalAsset(PREFERENCE_ASSETS[asset]));
-        for (const { field, control, row, asset } of state.controls.values()) {
-            const required = !field.requires || state.controls.get(field.requires).control.checked;
-            const externallyManaged = Boolean(asset && locked.get(asset));
-            row.hidden = !externallyManaged && !required;
-            control.disabled = externallyManaged || !required;
-        }
+        for (const { control, asset } of state.controls.values()) control.disabled = Boolean(asset && locked.get(asset));
         for (const select of preferenceSelects) select.sync();
         for (const [asset, node] of state.notes) node.hidden = !locked.get(asset);
     }
@@ -1835,14 +1818,13 @@
     };
     const observer = new MutationObserver(schedule);
     observer.observe(document.documentElement, { childList: true, subtree: true });
-    window.addEventListener('hashchange', schedule);
+    listen(window, 'hashchange', schedule);
     ensureStyle();
     window[KEY] = {
         stop() {
             stopped = true;
             cancelAnimationFrame(scheduled);
             observer.disconnect();
-            window.removeEventListener('hashchange', schedule);
             listeners.forEach(fn => fn());
             for (const select of preferenceSelects) select.destroy();
             preferenceSelects.clear();

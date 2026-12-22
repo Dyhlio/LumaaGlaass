@@ -61,14 +61,16 @@
         margin: 0;
     }
 
-    & .lg-profile-url-input {
+    & :is(.lg-profile-url-input,.lg-theme-input) {
         box-sizing: border-box;
         width: 100%;
         min-width: 0;
         min-height: 40px;
-        margin: 0;
-        border-radius: var(--lg-radius);
         font: inherit;
+    }
+
+    & .lg-profile-url-input {
+        margin: 0;
     }
 
     & .lg-profile-status {
@@ -168,12 +170,6 @@
 
     & .lg-theme-input {
         flex: 1 1 auto;
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        min-height: 40px;
-        border-radius: var(--lg-radius);
-        font: inherit;
     }
 
     & .lg-theme-unit {
@@ -209,7 +205,6 @@
     & .lg-theme-alpha {
         flex: 1 1 auto;
         min-width: 0;
-        accent-color: var(--lg-color-accent);
     }
 
     & .lg-theme-reset {
@@ -244,14 +239,12 @@
 
     /* Narrow screens - A select or a variable's control takes the whole row, under its label. */
     @media (max-width: 640px) {
-        & .lg-profile-row {
+        & :is(.lg-profile-row,.lg-profile-transfer-row,.lg-preference:has(> :is(.lg-preference-select,.lg-theme-control))) {
             flex-direction: column;
             align-items: stretch;
         }
 
-        & .lg-profile-transfer-row {
-            flex-direction: column;
-            align-items: stretch;
+        & :is(.lg-profile-transfer-row,.lg-preference:has(> :is(.lg-preference-select,.lg-theme-control))) {
             gap: 8px;
         }
 
@@ -260,23 +253,12 @@
             grid-template-columns: minmax(0, 1fr) auto;
         }
 
-        & .lg-profile-actions > .lg-preference-select {
-            width: 100%;
-            max-width: none;
-        }
-
         & .lg-profile-transfer-actions > .emby-button {
             flex: 1 1 auto;
         }
 
         & .lg-profile-delete-button {
             width: 100%;
-        }
-
-        & .lg-preference:has(> :is(.lg-preference-select,.lg-theme-control)) {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 8px;
         }
 
         & :is(.lg-preference-select,.lg-theme-control) {
