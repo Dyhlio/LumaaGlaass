@@ -48,8 +48,8 @@
     const ASSETS = ASSET_SOURCE.root;
     const assetUrl = path => ASSETS + path + ASSET_SOURCE.suffix;
     // Settings - The preferences extension changes the main theme's own options here, and keeps the others.
-    // known is false for starting values, while the server is asked for the account's.
-    function applyCoreSettings(values, known = true) {
+    // ready is false while the account's own values, or the files they load, are still on their way.
+    function applyCoreSettings(values, ready = true) {
         const next = values ? Object.freeze({
             headerButtons: choice(values.headerButtons, loaderSettings.headerButtons, HEADER_BUTTONS),
             homeCarousel: flag(values.homeCarousel, loaderSettings.homeCarousel),
@@ -61,7 +61,13 @@
         }) : loaderSettings;
         if (next.homeCarousel !== settings.homeCarousel) clearHome();
         settings = next;
-        if (values && known) headerPending = false;
+        if (!values) {
+            pendingSession = '';
+        } else if (ready) {
+            settingsPending = false;
+        } else {
+            holdForSettings();
+        }
         syncHeroLook();
         syncHeroProgress();
         schedule();
@@ -1310,17 +1316,31 @@
         root.style.setProperty('--lg-scrollbar-width', `${scrollbar}px`);
         return true;
     }
-    // Pending - Jellyfin draws the bar before the preferences extension brings the account's choices:
-    // the bar waits for them, 2 s at most, instead of changing layout under the eye.
-    let headerPending = preferencesEnabled;
-    function releaseHeader() {
-        headerPending = false;
+    // Pending - Jellyfin draws before the preferences extension brings the account's choices: the bar
+    // waits for them, then the page once a user is signed in, 2 s at most and once per session.
+    let settingsPending = preferencesEnabled, pendingSession = '';
+    let settingsPendingTimer = settingsPending ? setTimeout(releaseSettings, 2000) : 0;
+    function releaseSettings() {
+        settingsPending = false;
         schedule();
     }
-    const headerPendingTimer = headerPending ? setTimeout(releaseHeader, 2000) : 0;
+    // Hold - A sign-in without a reload: marked at once, since the pass of this frame has already run.
+    function holdForSettings() {
+        const key = sessionKey(currentClient());
+        if (key === pendingSession) return;
+        pendingSession = key;
+        settingsPending = true;
+        clearTimeout(settingsPendingTimer);
+        settingsPendingTimer = setTimeout(releaseSettings, 2000);
+        syncSettingsPending(enabled(), key);
+    }
+    function syncSettingsPending(on, key) {
+        const root = document.documentElement;
+        if (on && settingsPending) setAttribute(root, 'data-lg-settings-pending', key ? 'page' : 'header');
+        else root.removeAttribute('data-lg-settings-pending');
+    }
     // Buttons - The stylesheet paints the layout: React owns the row, so no node moves.
     function syncHeaderButtons(on) {
-        document.documentElement.toggleAttribute('data-lg-header-pending', on && headerPending);
         const layout = on ? settings.headerButtons : 'separate', root = document.documentElement;
         if (layout === 'separate') root.removeAttribute('data-lg-header-buttons');
         else setAttribute(root, 'data-lg-header-buttons', layout);
@@ -2425,6 +2445,7 @@
         tooltipController.sync(on);
         pruneOwnedAttributes();
         observeLayout(on);
+        syncSettingsPending(on, key);
         syncHeaderButtons(on);
         syncHeaderInset(on);
         syncPageMarks(on);
@@ -2551,7 +2572,8 @@
             clearLastBackdrop();
             clearHome();
             clearHomeLibraryTitles();
-            clearTimeout(headerPendingTimer);
+            clearTimeout(settingsPendingTimer);
+            syncSettingsPending(false);
             syncHeaderButtons(false);
             clearHeaderInset();
             syncPlaybackPage(false);
@@ -2582,7 +2604,7 @@
         script.setAttribute('data-lg-managed', '');
         script.onerror = () => {
             script.remove();
-            releaseHeader();
+            releaseSettings();
             console.error('LumaaGlaass could not load the preferences extension.');
         };
         document.head.append(script);

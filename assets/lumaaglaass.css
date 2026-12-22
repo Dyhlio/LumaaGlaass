@@ -2785,8 +2785,10 @@ html[data-theme="dark"] body .emby-scrollbuttons .emby-scrollbuttons-button:is(:
     font-weight: 600;
 }
 
-/* Navigation - The bar waits for the account's settings, 2 s at most (script). */
-html[data-lg-header-pending] header.MuiAppBar-root > .MuiToolbar-root:first-child {
+/* Navigation - The bar, then the signed-in user's whole page, wait for the account's settings,
+   2 s at most (script). */
+html[data-lg-settings-pending] header.MuiAppBar-root > .MuiToolbar-root:first-child,
+html[data-lg-settings-pending="page"] #reactRoot > :not(.splashLogo) {
     opacity: 0;
 }
 

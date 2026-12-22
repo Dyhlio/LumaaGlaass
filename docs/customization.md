@@ -48,6 +48,8 @@ work with any of these modes.
 **Settings → LumaaGlaass**. The page saves choices in this account's Jellyfin
 display preferences, so they follow the account on every device. The browser
 cache only applies the last saved choice while the server answer is loading.
+After a reload or a sign-in, the page waits for these settings and the files they
+load, for 2 seconds at most, so it appears with the account's choices.
 
 An account with no saved choices starts with the built-in **Recommended** profile,
 except for `headerButtons`, `homeCarousel`, `homeCarouselShape`,

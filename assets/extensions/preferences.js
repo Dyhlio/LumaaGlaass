@@ -908,18 +908,18 @@
                 console.error('LumaaGlaass could not load ' + asset.file + '.');
             }
             syncAsset(name);
+            if (!preferencesReady) applyCore();
         };
         node.onload = () => settle(true);
         node.onerror = () => settle(false);
         state.loading = true;
         document.head.append(node);
     }
-    // Apply - Main-theme preferences change in place; files load or stop;
-    // theme variables apply unless the open page previews its own.
-    function applyPreferences(saved) {
-        activePreferences = preferencesSession ? normalizePreferences(saved) : null;
-        // Variables first: applyCore runs a theme pass, which reads them (the poster grid mark).
-        if (!preferencesPage) applyThemeVariables(activePreferences?.theme);
+    // Ready - Once per session, when the account's settings are known and their files have settled: the
+    // main theme holds the page until then. A later save applies in place, on the shown page.
+    let preferencesKnown = false, preferencesReady = false;
+    function applyCore() {
+        preferencesReady ||= preferencesKnown && ![...assetStates.values()].some(state => state.loading);
         host.applyCore(activePreferences ? {
             headerButtons: activePreferences.headerButtons,
             homeCarousel: activePreferences.homeCarousel,
@@ -928,8 +928,18 @@
             homeCarouselProgress: activePreferences.homeCarouselProgress,
             homeLibraryNamesOnly: activePreferences.homeLibraryNamesOnly,
             collectionFilter: activePreferences.collectionFilter
-        } : null, saved !== undefined);
+        } : null, preferencesReady);
+    }
+    // Apply - Main-theme preferences change in place; files load or stop;
+    // theme variables apply unless the open page previews its own.
+    function applyPreferences(saved) {
+        activePreferences = preferencesSession ? normalizePreferences(saved) : null;
+        preferencesKnown ||= saved !== undefined;
+        // applyCore last: its theme pass reads the variables (the poster grid mark), and it needs to
+        // know which files are loading.
+        if (!preferencesPage) applyThemeVariables(activePreferences?.theme);
         Object.keys(PREFERENCE_ASSETS).forEach(syncAsset);
+        applyCore();
     }
     // Session - A new account applies its cached settings at once, then the server's.
     function syncPreferences(api, key) {
@@ -938,6 +948,8 @@
             preferencesRun++;
             preferencesState = key ? 'stale' : 'idle';
             preferencesRetryAt = 0;
+            preferencesKnown = false;
+            preferencesReady = false;
             applyPreferences(key ? cachedPreferences(key) : null);
         }
         if (preferencesState !== 'stale' || Date.now() < preferencesRetryAt) return;
