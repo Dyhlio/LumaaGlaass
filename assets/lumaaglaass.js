@@ -6,14 +6,19 @@
     // =====================================================================
     // Configuration
     // =====================================================================
-    // Options - window.LumaaGlaassOptions = { preferences, homeCarousel, homeLibraryNamesOnly, collectionFilter }.
-    // homeCarousel and collectionFilter default to true. homeLibraryNamesOnly and preferences default to false.
+    // Options - window.LumaaGlaassOptions = { preferences, homeCarousel, homeCarouselIndicators,
+    // homeLibraryNamesOnly, collectionFilter }: true or false, 'dots' or 'segments' for the indicators.
     // Docs: customization.md#home-carousel, #home-library-titles, #collection-filter, #settings-page.
-    const defaults = { preferences: false, homeCarousel: true, homeLibraryNamesOnly: false, collectionFilter: true };
+    const defaults = {
+        preferences: false, homeCarousel: true, homeCarouselIndicators: 'dots', homeLibraryNamesOnly: false, collectionFilter: true
+    };
     const configured = window.LumaaGlaassOptions || {};
     const flag = (value, fallback) => typeof value === 'boolean' ? value : fallback;
+    const choice = (value, fallback, allowed) => allowed.includes(value) ? value : fallback;
+    const INDICATORS = ['dots', 'segments'];
     const loaderSettings = Object.freeze({
         homeCarousel: flag(configured.homeCarousel, defaults.homeCarousel),
+        homeCarouselIndicators: choice(configured.homeCarouselIndicators, defaults.homeCarouselIndicators, INDICATORS),
         homeLibraryNamesOnly: flag(configured.homeLibraryNamesOnly, defaults.homeLibraryNamesOnly),
         collectionFilter: flag(configured.collectionFilter, defaults.collectionFilter)
     });
@@ -40,11 +45,13 @@
     function applyCoreSettings(values) {
         const next = values ? Object.freeze({
             homeCarousel: flag(values.homeCarousel, loaderSettings.homeCarousel),
+            homeCarouselIndicators: choice(values.homeCarouselIndicators, loaderSettings.homeCarouselIndicators, INDICATORS),
             homeLibraryNamesOnly: flag(values.homeLibraryNamesOnly, loaderSettings.homeLibraryNamesOnly),
             collectionFilter: flag(values.collectionFilter, loaderSettings.collectionFilter)
         }) : loaderSettings;
         if (next.homeCarousel !== settings.homeCarousel) clearHome();
         settings = next;
+        syncHeroIndicators();
         schedule();
     }
 
@@ -1018,7 +1025,13 @@
                 suppressClickUntil = 0;
             }
         }, true);
+        syncHeroIndicators();
         return hero;
+    }
+    // Indicators - Changed in place: account settings can arrive while the banner loads, and a rebuild
+    // would start that load again.
+    function syncHeroIndicators() {
+        hero?.classList.toggle('lg-has-segments', settings.homeCarouselIndicators === 'segments');
     }
     // Sharpness - A backdrop covers the banner: it fills its width, or its height when the banner is
     // narrower than 16:9 (phones). Device pixels count up to a ratio of 2; a hidden page uses the window.
@@ -1037,7 +1050,8 @@
             slides: [...backdrops.children], kicker: element('div', 'lg-hero-kicker'), title: element('a'),
             meta: element('div', 'lg-hero-meta'), overview: element('p', 'lg-hero-overview'),
             play: element('button', 'lg-hero-button lg-hero-play'), info: element('a', 'lg-hero-button lg-hero-info'),
-            dots: [], status: element('p', 'lg-hero-status'), pause: element('button', 'lg-hero-pause')
+            dotRow: element('div', 'lg-hero-dots'), dots: [], pause: element('button', 'lg-hero-pause'),
+            status: element('p', 'lg-hero-status')
         };
         const inner = element('div', 'lg-hero-content'), title = element('h1', 'lg-hero-title');
         title.append(parts.title);
@@ -1050,7 +1064,7 @@
         parts.info.append(infoIcon);
         actions.append(parts.play, parts.info);
         inner.append(actions);
-        const controls = element('div', 'lg-hero-controls'), dots = element('div', 'lg-hero-dots');
+        const controls = element('div', 'lg-hero-controls'), dots = parts.dotRow;
         items.forEach((item, i) => {
             const button = element('button', 'lg-hero-dot');
             button.type = 'button';
@@ -1167,9 +1181,16 @@
                 return;
             }
         }
+        syncHeroProgress();
         wasRunning = running;
         lastTick = now;
         if (running) clock = setTimeout(tick, 250);
+    }
+    // Progress - The current dot fills in steps of the clock, about a pixel each: a CSS animation would
+    // keep the browser drawing an idle page. A banner that never advances on its own keeps it full.
+    function syncHeroProgress() {
+        if (!heroParts || items.length < 2 || motion.matches) return;
+        heroParts.dotRow.style.setProperty('--lg-hero-progress', (elapsed / SLIDE_DURATION).toFixed(3));
     }
     // Playback - Open the details page (a series' next episode); playback stays the user's choice there.
     async function play(item, button) {

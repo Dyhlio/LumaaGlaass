@@ -80,6 +80,7 @@
             SettingsTheme: 'Theme',
             SettingsHomeCarousel: 'Home carousel',
             SettingsHomeCarouselHelp: 'Rotating artwork on the home page. Off, a still media background remains.',
+            SettingsHomeCarouselIndicators: 'Carousel indicators',
             SettingsHomeLibraryNamesOnly: 'Recently added titles',
             SettingsHomeLibraryNamesOnlyHelp: 'Shows only the library name on Recently Added rows on the home page.',
             SettingsCollectionFilter: 'Collection filter',
@@ -124,6 +125,8 @@
             SettingsModeHide: 'Hidden',
             SettingsModePanel: 'Panel',
             SettingsModeDialog: 'Dialog',
+            SettingsModeDots: 'Dots',
+            SettingsModeSegments: 'Segments',
             SettingsExternal: 'Loaded by the server’s Custom JavaScript or CSS, which sets it for every account. ' +
                 'Remove that loader or import to choose it here.',
             SettingsLoading: 'Loading settings…',
@@ -267,6 +270,7 @@
             SettingsTheme: 'Thème',
             SettingsHomeCarousel: 'Carrousel d’accueil',
             SettingsHomeCarouselHelp: 'Images défilantes sur l’accueil. Désactivé, un fond fixe reste affiché.',
+            SettingsHomeCarouselIndicators: 'Indicateurs du carrousel',
             SettingsHomeLibraryNamesOnly: 'Titres des ajouts récents',
             SettingsHomeLibraryNamesOnlyHelp: 'Affiche uniquement le nom de la médiathèque sur les rangées Ajouts récents de l’accueil.',
             SettingsCollectionFilter: 'Filtre des collections',
@@ -311,6 +315,8 @@
             SettingsModeHide: 'Masqué',
             SettingsModePanel: 'Panneau',
             SettingsModeDialog: 'Fenêtre',
+            SettingsModeDots: 'Points',
+            SettingsModeSegments: 'Segments',
             SettingsExternal: 'Chargé par le JavaScript ou le CSS personnalisé du serveur, qui le fixe pour tous les ' +
                 'comptes. Retirez ce chargeur ou cet import pour le choisir ici.',
             SettingsLoading: 'Chargement des paramètres…',
@@ -458,6 +464,7 @@
     // Recommended - Explicit per-account starting choices; it does not set public theme variables.
     const RECOMMENDED_VALUES = Object.freeze({
         homeCarousel: true,
+        homeCarouselIndicators: 'dots',
         homeLibraryNamesOnly: true,
         collectionFilter: true,
         hideCountIndicators: true,
@@ -490,17 +497,20 @@
     });
     const MODE_LABELS = {
         native: 'SettingsModeNative', details: 'SettingsModeDetails', hide: 'SettingsModeHide',
-        panel: 'SettingsModePanel', dialog: 'SettingsModeDialog'
+        panel: 'SettingsModePanel', dialog: 'SettingsModeDialog', dots: 'SettingsModeDots', segments: 'SettingsModeSegments'
     };
     // Fields - One control each, by its path in the saved object: choices make a select, no choices a
     // switch; asset names the file it loads (Assets).
     // Defaults are the Recommended profile, except the main options the loader sets itself (loaderChoices).
-    const startingValue = path => typeof host.loaderChoices?.[path] === 'boolean' ? host.loaderChoices[path] : RECOMMENDED_VALUES[path];
+    const startingValue = path => host.loaderChoices?.[path] ?? RECOMMENDED_VALUES[path];
     const PREFERENCE_SECTIONS = [
         {
             title: 'SettingsTheme', fields: [
                 {
                     path: 'homeCarousel', label: 'SettingsHomeCarousel', help: 'SettingsHomeCarouselHelp'
+                },
+                {
+                    path: 'homeCarouselIndicators', label: 'SettingsHomeCarouselIndicators', choices: ['dots', 'segments']
                 },
                 {
                     path: 'homeLibraryNamesOnly', label: 'SettingsHomeLibraryNamesOnly',
@@ -875,6 +885,7 @@
         if (!preferencesPage) applyThemeVariables(activePreferences?.theme);
         host.applyCore(activePreferences ? {
             homeCarousel: activePreferences.homeCarousel,
+            homeCarouselIndicators: activePreferences.homeCarouselIndicators,
             homeLibraryNamesOnly: activePreferences.homeLibraryNamesOnly,
             collectionFilter: activePreferences.collectionFilter
         } : null);

@@ -79,6 +79,7 @@ scripts:
     window.LumaaGlaassOptions = {
         preferences: false,
         homeCarousel: true,
+        homeCarouselIndicators: 'dots',
         homeLibraryNamesOnly: false,
         collectionFilter: true
     };
@@ -99,11 +100,14 @@ scripts:
 ```
 
 The configuration above shows the exact defaults: `preferences` and
-`homeLibraryNamesOnly` are `false`, while `homeCarousel` and `collectionFilter`
-are `true`. Set
+`homeLibraryNamesOnly` are `false`, `homeCarousel` and `collectionFilter` are
+`true`, and `homeCarouselIndicators` is `'dots'`. Set
 `homeCarousel: false` in this loader to hide the home carousel while keeping a
 still media background, then save and fully reload. See [Home carousel](docs/customization.md#home-carousel)
 for background behavior. No additional loader is needed.
+
+Set `homeCarouselIndicators: 'segments'` to show the carousel's slides as thin
+bars instead of dots.
 
 Set `homeLibraryNamesOnly: true` to show only each library's existing name on
 its Recently Added row on the home page. The label comes from Jellyfin's own

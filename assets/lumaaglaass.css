@@ -4009,6 +4009,9 @@ html body .cardImageContainer.defaultCardBackground {
 }
 
 .lg-hero-dots {
+    /* Indicators - Thickness of a mark, and its inset in the button once it is a bar. */
+    --lg-hero-mark-size: 8px;
+    --lg-hero-mark-inset: 6px;
     display: flex;
     flex-wrap: wrap;
     justify-content: safe center;
@@ -4026,7 +4029,7 @@ html body .cardImageContainer.defaultCardBackground {
         }
 
         & > .lg-hero-dot {
-            flex: 0 1 auto;
+            flex-shrink: 10;
             min-width: 24px;
         }
     }
@@ -4037,7 +4040,7 @@ html body .cardImageContainer.defaultCardBackground {
     position: relative;
     width: var(--lg-size-action);
     height: var(--lg-size-action);
-    flex: 0 0 var(--lg-size-action);
+    flex: 0 0 auto;
     border: 0;
     background: transparent;
     border-radius: var(--lg-radius-pill);
@@ -4071,17 +4074,56 @@ html body .cardImageContainer.defaultCardBackground {
     }
 }
 
-.lg-hero-dot::after {
+.lg-hero-dot::after,
+.lg-hero-dot.lg-is-active::before {
     content: "";
     position: absolute;
     top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    width: 8px;
-    height: 8px;
+    translate: 0 -50%;
+    inset-inline-start: calc(50% - var(--lg-hero-mark-size) / 2);
+    width: var(--lg-hero-mark-size);
+    height: var(--lg-hero-mark-size);
     border-radius: var(--lg-radius-pill);
     background: #96969d;
     transition: background-color var(--lg-duration) var(--lg-ease),transform var(--lg-duration) var(--lg-ease);
+}
+
+/* Home - The current dot is a bar that fills until the next slide: track (::before), then fill
+   (::after), full without --lg-hero-progress (script). On phones the other dots shrink first. */
+.lg-hero-dot.lg-is-active {
+    width: 60px;
+    min-width: 40px;
+    flex-shrink: 1;
+
+    &::before,
+    &::after {
+        inset-inline-start: var(--lg-hero-mark-inset);
+    }
+
+    &::before {
+        width: calc(100% - 2 * var(--lg-hero-mark-inset));
+    }
+
+    &::after {
+        width: calc(var(--lg-hero-mark-size) + (100% - 2 * var(--lg-hero-mark-inset) - var(--lg-hero-mark-size)) * var(--lg-hero-progress,1));
+    }
+}
+
+/* Home - Segments (homeCarouselIndicators): every mark is a thin bar, 8px apart. */
+.lg-has-segments {
+    & .lg-hero-dots {
+        --lg-hero-mark-size: 5px;
+        --lg-hero-mark-inset: 4px;
+    }
+
+    & .lg-hero-dot:not(.lg-is-active) {
+        width: 36px;
+
+        &::after {
+            inset-inline-start: var(--lg-hero-mark-inset);
+            width: calc(100% - 2 * var(--lg-hero-mark-inset));
+        }
+    }
 }
 
 .lg-hero-status {
@@ -6550,8 +6592,8 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
         background: var(--lg-state-hover) !important;
     }
 
-    /* Home - The current hero dot is a filled pill; the other dots and the pause control light up
-       on hover and keyboard focus, and the dots grow. */
+    /* Home - The current hero dot has a white fill; the others and the pause control light up on
+       hover and keyboard focus, and round dots grow. */
     :is(.lg-hero-dot:not(.lg-is-active),.lg-hero-pause):is(:hover,:focus-visible) {
         background: var(--lg-state-hover) !important;
         -webkit-backdrop-filter: blur(var(--lg-blur-control)) !important;
@@ -6562,13 +6604,15 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
     .lg-hero-dot {
         &.lg-is-active::after {
             background: var(--lg-surface-primary) !important;
-            width: 24px !important;
         }
 
         &:not(.lg-is-active):is(:hover,:focus-visible)::after {
             background: var(--lg-color-text) !important;
-            transform: scale(calc(1 + .35 * var(--lg-motion))) !important;
         }
+    }
+
+    .lg-hero:not(.lg-has-segments) .lg-hero-dot:not(.lg-is-active):is(:hover,:focus-visible)::after {
+        transform: scale(calc(1 + .35 * var(--lg-motion))) !important;
     }
 
     /* Alphabet - MUI's toggles hover with their own white overlay. */
