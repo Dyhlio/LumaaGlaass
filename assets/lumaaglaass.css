@@ -6263,7 +6263,8 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
                 outline: none !important;
             }
 
-            &:has(> .MuiSelect-select[aria-expanded="true"]) {
+            /* Open - A focused text field keeps it under the pointer, as an open select does. */
+            &:is(.Mui-focused:not(:has(> .MuiSelect-select)),:has(> .MuiSelect-select[aria-expanded="true"])) {
                 background-color: var(--lg-surface-open) !important;
                 border-color: var(--lg-edge-open) !important;
             }
