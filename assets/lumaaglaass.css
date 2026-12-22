@@ -3075,7 +3075,7 @@ html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiBu
 body #itemDetailPage.itemDetailPage .mainDetailButtons .btnPlay,
 body .lg-library-card .btnPlay,
 body .lg-source-dialog-play,
-html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:nth-child(2) :is(.MuiButtonGroup-root .MuiButtonGroup-groupedContained.MuiButtonGroup-firstButton,.MuiButton-containedPrimary:not([class*="MuiButtonGroup-grouped"])) {
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:nth-child(2) :is(.MuiButtonGroup-root .MuiButtonGroup-groupedContained:first-child,.MuiButton-containedPrimary:not([class*="MuiButtonGroup-grouped"])) {
     min-height: var(--lg-size-action) !important;
     border: 0 !important;
     border-radius: var(--lg-radius-pill) !important;
@@ -4798,7 +4798,7 @@ html.lg-has-library-card header.MuiAppBar-root > .MuiToolbar-root:nth-child(2) .
 body #itemDetailPage.itemDetailPage .mainDetailButtons .btnPlay,
 body .lg-library-card .btnPlay,
 body .lg-source-dialog-play,
-html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:nth-child(2) :is(.MuiButtonGroup-root .MuiButtonGroup-groupedContained.MuiButtonGroup-firstButton,.MuiButton-containedPrimary:not([class*="MuiButtonGroup-grouped"])) {
+html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:nth-child(2) :is(.MuiButtonGroup-root .MuiButtonGroup-groupedContained:first-child,.MuiButton-containedPrimary:not([class*="MuiButtonGroup-grouped"])) {
     box-sizing: border-box;
     height: var(--lg-size-action) !important;
     padding: 0 20px !important;
@@ -6476,7 +6476,7 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
     }
 
     /* Playback actions - Image buttons are excluded: their geometry avoids veil seams. */
-    html body :is(.lg-hero-play,.mainDetailButtons .btnPlay,.lg-source-dialog-play,.button-submit,#displayPreferencesPage form button[type="submit"].MuiButton-root,.lg-library-card .btnPlay,header.MuiAppBar-root > .MuiToolbar-root:nth-child(2) :is(.MuiButtonGroup-root .MuiButtonGroup-groupedContained.MuiButtonGroup-firstButton,.MuiButton-containedPrimary:not([class*="MuiButtonGroup-grouped"]))) {
+    html body :is(.lg-hero-play,.mainDetailButtons .btnPlay,.lg-source-dialog-play,.button-submit,#displayPreferencesPage form button[type="submit"].MuiButton-root,.lg-library-card .btnPlay,header.MuiAppBar-root > .MuiToolbar-root:nth-child(2) :is(.MuiButtonGroup-root .MuiButtonGroup-groupedContained:first-child,.MuiButton-containedPrimary:not([class*="MuiButtonGroup-grouped"]))) {
         transform: none !important;
         transition: background-color var(--lg-duration) var(--lg-ease),transform var(--lg-duration) var(--lg-ease) !important;
 

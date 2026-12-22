@@ -1680,7 +1680,7 @@
         if (!compact) return clearLibraryPrimaryLabels(toolbar);
         for (const button of toolbar.querySelectorAll('button.MuiButton-containedPrimary')) {
             if (button.textContent.trim() || button.querySelector('.MuiButton-startIcon') ||
-                button.matches('.MuiButtonGroup-grouped:not(.MuiButtonGroup-firstButton)')) {
+                button.matches('.MuiButtonGroup-grouped:not(:first-child)')) {
                 clearLibraryPrimaryLabel(button);
                 continue;
             }
