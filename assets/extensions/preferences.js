@@ -1205,7 +1205,6 @@
         form.append(fields, state.status, state.secondary, state.submit);
         container.append(form);
         form.addEventListener('change', () => {
-            setText(state.status, '');
             syncPreferenceControls(state);
             updateProfileStatus(state);
         });
@@ -1219,7 +1218,6 @@
                 }
                 previewTheme(state);
             }
-            setText(state.status, '');
             updateProfileStatus(state);
         });
         form.addEventListener('submit', event => {
@@ -1283,7 +1281,9 @@
         if (state.importedProfile && profileMatchesForm(state, state.importedProfile.settings)) return state.importedProfile.name;
         return translate('SettingsProfileCustom');
     }
+    // Status - Every change of the form names its profile again and ends the last save's message.
     function updateProfileStatus(state) {
+        setText(state.status, '');
         setText(state.profileStatus, translate('SettingsProfileActive') + currentProfileName(state));
     }
     function applyProfileSettings(state, settings) {
@@ -1559,7 +1559,6 @@
                     const name = entry.variable.name;
                     if (!values || name in values) setThemeEntry(entry, values ? values[name] : '');
                 }
-                setText(state.status, '');
                 previewTheme(state);
                 updateProfileStatus(state);
             });
@@ -1770,6 +1769,7 @@
         state.submit.disabled = false;
         state.secondary.disabled = false;
         syncPreferenceControls(state);
+        if (message !== 'SettingsSaveError') updateProfileStatus(state);
         state.submit.removeAttribute('aria-busy');
         setText(state.submitText, translate('Save'));
         setText(state.status, translate(message));
