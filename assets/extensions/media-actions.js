@@ -630,9 +630,10 @@
         if (DETAILS_ACTIVE) syncDetails();
     }
     // Cards - Added or changed cards are synchronized once per frame; the timer covers the rest
-    // (Jellyfin's translator becoming available).
-    const observer = new MutationObserver(() => {
-        if (stopped || scheduled) return;
+    // (Jellyfin's translator becoming available). The player holds none: its many changes are skipped.
+    const inPlayer = record => record.target instanceof Element && record.target.closest('#videoOsdPage,.videoPlayerContainer');
+    const observer = new MutationObserver(records => {
+        if (stopped || scheduled || records.every(inPlayer)) return;
         scheduled = requestAnimationFrame(() => {
             scheduled = 0;
             syncCards();
