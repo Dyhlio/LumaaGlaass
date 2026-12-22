@@ -196,6 +196,11 @@
             display: none !important;
         }
 
+        /* First frame - The row waits for the item's type, which decides its main button. */
+        #itemDetailPage[data-lg-media-pending] .mainDetailButtons {
+            opacity: 0;
+        }
+
         html body #itemDetailPage#itemDetailPage .mainDetailButtons .lg-media-details {
             max-width: 100%;
             white-space: nowrap;
@@ -545,6 +550,7 @@
     function clearDetails() {
         if (!current) return;
         current.page.removeAttribute('data-lg-media-hide-main');
+        current.page.removeAttribute('data-lg-media-pending');
         current.button?.remove();
         current.status?.remove();
         for (const { node, hidden } of current.originals || []) {
@@ -574,7 +580,7 @@
         if (!matches(current, ctx)) {
             clearDetails();
             if (!ctx) return;
-            current = { ...ctx, loading: false };
+            current = { ...ctx, loading: false, pendingUntil: Date.now() + 2000 };
         }
         const state = current;
         if (!state.item) {
@@ -582,8 +588,10 @@
                 state.loading = true;
                 void inspect(state);
             }
+            state.page.toggleAttribute('data-lg-media-pending', state.loading && Date.now() < state.pendingUntil);
             return;
         }
+        state.page.removeAttribute('data-lg-media-pending');
         const position = Number(state.item.UserData?.PlaybackPositionTicks ?? 0);
         if (!['Series', 'Season', 'BoxSet'].includes(state.item.Type)) return;
         if (!Number.isFinite(position) || position !== 0) return;
