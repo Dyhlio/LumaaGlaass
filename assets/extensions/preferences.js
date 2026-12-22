@@ -1480,7 +1480,8 @@
 
         state.profileBusy = true;
         const busyControls = [state.profileApply, state.profileImportButton, state.profileImport,
-            state.profileExport, state.profileUrlInput, state.profileUrlImport, state.submit];
+            state.profileExport, state.profileUrlInput, state.profileUrlImport, state.profileDelete,
+            state.profileDeleteAll, state.submit];
         const priorDisabled = busyControls.map(control => control.disabled);
         busyControls.forEach(control => { control.disabled = true; });
         setText(state.profileStatus, translate('SettingsProfileUrlLoading'));
