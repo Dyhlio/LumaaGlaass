@@ -758,7 +758,7 @@
     // nodes (null for the empty shell); heroEmpty: nothing to show.
     let hero = null, heroParts = null, homeScene = null, items = [], client = null, identity = '', index = 0;
     let loading = false, retryAt = 0, generation = 0, lastError = '', heroEmpty = false;
-    let elapsed = 0, lastTick = 0, frame = 0, wasRunning = false, hovered = false, touching = false;
+    let elapsed = 0, lastTick = 0, clock = 0, wasRunning = false, hovered = false, touching = false;
     let action = 0;
     const SLIDE_COUNT = 8, SLIDE_DURATION = 9000, COLLECTION_BUDGET = 60;
     // Pause - The viewer's choice outlives rebuilds of the banner, until the page reloads.
@@ -789,8 +789,7 @@
         hero?.remove();
         hero = null;
         heroParts = null;
-        cancelAnimationFrame(frame);
-        frame = 0;
+        clearTimeout(clock);
         document.documentElement.classList.toggle('lg-has-home-backdrop', false);
         document.documentElement.style.removeProperty('--lg-backdrop');
         hovered = touching = false;
@@ -988,7 +987,9 @@
                 return;
             }
             suppressClickUntil = 0;
-            if (items.length < 2) return;
+            if (!heroParts || items.length < 2) return;
+            // A swipe back shows the one slide not loaded ahead.
+            loadSlide((index - 1 + items.length) % items.length);
             gesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
             touching = true;
         }, { passive: true });
@@ -1028,11 +1029,7 @@
         const backdrops = element('div', 'lg-hero-backdrops');
         backdrops.setAttribute('aria-hidden', 'true');
         slideWidth = slideImageWidth();
-        for (const item of items) {
-            const slide = element('div');
-            slide.style.backgroundImage = backdropArt(backdropUrl(client, item, slideWidth));
-            backdrops.append(slide);
-        }
+        backdrops.append(...items.map(() => element('div')));
         const parts = {
             slides: [...backdrops.children], kicker: element('div', 'lg-hero-kicker'), title: element('a'),
             meta: element('div', 'lg-hero-meta'), overview: element('p', 'lg-hero-overview'),
@@ -1067,6 +1064,17 @@
             syncHeroLabels();
             resumeClock();
         });
+        // Any slide is one press away once the pointer or the focus reaches the dots. A touch screen
+        // announces no press: there, the other slides load once the first image has.
+        const loadSlides = () => items.forEach((_, i) => loadSlide(i));
+        for (const type of ['mouseenter', 'focusin']) {
+            dots.addEventListener(type, loadSlides);
+        }
+        if (matchMedia('(hover: none)').matches) {
+            void loadImage(backdropUrl(client, items[0], slideWidth)).loaded.then(() => {
+                if (heroParts === parts) loadSlides();
+            });
+        }
         controls.append(parts.pause, dots);
         parts.status.setAttribute('role', 'status');
         parts.status.hidden = true;
@@ -1089,6 +1097,12 @@
         setAttribute(parts.pause, parts.pause.hasAttribute('data-lg-tooltip') ? 'data-lg-tooltip' : 'title', pauseLabel);
         setText(parts.status, parts.status.dataset.lgHeroStatus ? translate(parts.status.dataset.lgHeroStatus) : '');
     }
+    // Slides - Each asks for its image once: the shown slide and the next, not the whole banner at once.
+    const slideArt = i => backdropArt(backdropUrl(client, items[i], slideWidth));
+    function loadSlide(i) {
+        const slide = heroParts.slides[i];
+        if (!slide.style.backgroundImage) slide.style.backgroundImage = slideArt(i);
+    }
     function render(next) {
         if (!heroParts || !items.length) return;
         elapsed = 0;
@@ -1097,9 +1111,11 @@
         index = (next + items.length) % items.length;
         const item = items[index], parts = heroParts;
         // The page backdrop reuses the slide's own URL: one download per image.
-        const art = backdropArt(backdropUrl(client, item, slideWidth));
+        const art = slideArt(index);
         showHomeBackdrop(art);
         rememberBackdrop(art, identity, hero);
+        loadSlide(index);
+        loadSlide((index + 1) % items.length);
         parts.slides.forEach((n, i) => n.classList.toggle('lg-is-active', i === index));
         parts.dots.forEach((n, i) => {
             n.classList.toggle('lg-is-active', i === index);
@@ -1116,26 +1132,31 @@
         syncHeroLabels();
         resumeClock();
     }
-    // Carousel - The clock runs on animation frames only while the banner can advance; whatever
-    // paused it (the pause button, hover, touch, focus, a Play request, a hidden tab) resumes it.
+    // Carousel - The clock ticks only while the banner can advance; whatever paused it (the pause
+    // button, hover, touch, focus, a Play request, a hidden tab) resumes it. Not on animation frames:
+    // they would keep the browser drawing an idle page.
     function resumeClock() {
-        if (!frame && hero) frame = requestAnimationFrame(tick);
+        clearTimeout(clock);
+        if (hero) tick();
     }
-    function tick(now) {
-        frame = 0;
+    function tick() {
+        const now = performance.now();
         // Keyboard focus inside the banner pauses it; a dot or arrow clicked with the pointer does not.
         const focused = document.documentElement.dataset.lgInput === 'keyboard' && !!hero?.contains(document.activeElement);
         const running = !!(hero?.isConnected && items.length > 1 && home() && !document.hidden && !motion.matches &&
             !viewerPaused && !hovered && !touching && !focused && !hero.querySelector('[aria-busy="true"]'));
         if (running && wasRunning && lastTick) {
             const delta = now - lastTick;
-            // A gap over 250 ms means the tab or device was suspended: do not count it.
-            if (delta < 250) elapsed += delta;
-            if (elapsed >= SLIDE_DURATION) render(index + 1);
+            // A gap over 1 s means the tab or device was suspended: do not count it.
+            if (delta < 1000) elapsed += delta;
+            if (elapsed >= SLIDE_DURATION) {
+                render(index + 1);
+                return;
+            }
         }
         wasRunning = running;
         lastTick = now;
-        if (running) resumeClock();
+        if (running) clock = setTimeout(tick, 250);
     }
     // Playback - Open the details page (a series' next episode); playback stays the user's choice there.
     async function play(item, button) {
