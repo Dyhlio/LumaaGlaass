@@ -1879,7 +1879,11 @@
             sync();
         });
     };
-    const observer = new MutationObserver(schedule);
+    // Playback - The player's many changes concern no setting, as in media-actions.js: they are skipped.
+    const inPlayer = record => record.target instanceof Element && record.target.closest('#videoOsdPage,.videoPlayerContainer');
+    const observer = new MutationObserver(records => {
+        if (!records.every(inPlayer)) schedule();
+    });
     observer.observe(document.documentElement, { childList: true, subtree: true });
     listen(window, 'hashchange', schedule);
     ensureStyle();
