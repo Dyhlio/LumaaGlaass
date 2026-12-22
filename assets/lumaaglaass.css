@@ -274,8 +274,7 @@ html[data-theme="dark"] .MuiTypography-root {
     border-radius: 50% !important;
 }
 
-.pageTitle,
-.headerButton {
+.pageTitle {
     -webkit-backdrop-filter: blur(var(--lg-blur-panel)) !important;
     backdrop-filter: blur(var(--lg-blur-panel)) !important;
 }
@@ -2438,8 +2437,6 @@ html[data-theme="dark"] .settingsContainer .MuiFormHelperText-root.MuiFormHelper
 
 @media (max-height: 26em) and (orientation: landscape) {
     .btnPause {
-        -webkit-backdrop-filter: blur(var(--lg-blur-control)) !important;
-        backdrop-filter: blur(var(--lg-blur-control)) !important;
         background-color: var(--lg-surface) !important;
         border-radius: 50% !important;
     }
