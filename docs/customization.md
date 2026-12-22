@@ -163,7 +163,7 @@ several libraries, or in both HD and 4K, appears once.
 
 The carousel changes slides every 9 seconds. It waits while the pointer is over
 it, while a finger touches it and while keyboard focus is inside it. The pause
-button before the dots stops it until pressed again or until the page reloads.
+button after the dots stops it until pressed again or until the page reloads.
 When the system asks for reduced motion, the carousel never advances on its own
 and the pause button is hidden.
 

@@ -1078,7 +1078,7 @@
                 if (heroParts === parts) loadSlides();
             });
         }
-        controls.append(parts.pause, dots);
+        controls.append(dots, parts.pause);
         parts.status.setAttribute('role', 'status');
         parts.status.hidden = true;
         hero.append(backdrops, element('div', 'lg-hero-scrim'), inner, controls, parts.status);
