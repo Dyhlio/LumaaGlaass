@@ -94,8 +94,7 @@
     const setDisabled = (node, value) => {
         if (node.disabled !== value) node.disabled = value;
     };
-    // Titles - The main theme moves title to data-lg-tooltip for its styled hint: a title is read from
-    // either, and written (removed for null) only when it changes.
+    // Titles - The main theme moves title to data-lg-tooltip for its styled hint: a title is read from either.
     const titleOf = node => node.hasAttribute('title') ? node.getAttribute('title') : node.getAttribute('data-lg-tooltip');
 
     // =====================================================================

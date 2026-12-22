@@ -325,8 +325,8 @@
             state.portal = control.closest('.dialog,dialog') || document.body;
             return state;
         };
-        const triggerElement = triggerClass => {
-            const trigger = element('button', 'emby-button lg-select-trigger' + (triggerClass ? ' ' + triggerClass : ''));
+        const triggerElement = () => {
+            const trigger = element('button', 'emby-button lg-select-trigger');
             trigger.type = 'button';
             trigger.setAttribute('aria-haspopup', 'listbox');
             trigger.setAttribute('aria-expanded', 'false');
@@ -355,22 +355,22 @@
             };
             return state;
         };
-        const create = ({ shellClass = '', controlClass = '', triggerClass = '', portal = document.body } = {}) => {
+        const create = ({ shellClass = '', controlClass = '', portal = document.body } = {}) => {
             const control = element('select', 'lg-select-native' + (controlClass ? ' ' + controlClass : ''));
             const shell = element('div', 'lg-select' + (shellClass ? ' ' + shellClass : ''));
-            const trigger = triggerElement(triggerClass);
+            const trigger = triggerElement();
             control.tabIndex = -1;
             control.setAttribute('aria-hidden', 'true');
             shell.append(control, trigger);
             return register({ control, shell, trigger, portal });
         };
-        const adopt = (control, { shellClass = '', triggerClass = '', portal = document.body } = {}) => {
+        const adopt = (control, { shellClass = '' } = {}) => {
             const existing = stateByControl.get(control);
             if (existing) return existing;
             if (!(control instanceof HTMLSelectElement) || !control.parentElement) return null;
             const parent = control.parentElement;
             const shell = element('div', 'lg-select' + (shellClass ? ' ' + shellClass : ''));
-            const trigger = triggerElement(triggerClass);
+            const trigger = triggerElement();
             const original = {
                 tabIndex: control.tabIndex,
                 ariaHidden: control.getAttribute('aria-hidden'),
@@ -399,7 +399,7 @@
             parent.insertBefore(shell, control);
             shell.append(control, trigger);
             return register({
-                control, shell, trigger, portal,
+                control, shell, trigger, portal: document.body,
                 restore: () => {
                     original.labels.forEach(({ label, htmlFor, id }) => {
                         label.htmlFor = htmlFor;
@@ -527,7 +527,7 @@
             current.add(select);
         }
         for (const select of [...preferenceSelects]) {
-            if (!select.control.isConnected || !current.has(select)) {
+            if (!current.has(select)) {
                 select.destroy();
                 preferenceSelects.delete(select);
             }
@@ -826,8 +826,8 @@
             delete heading.dataset.lgHomeRecentLabel;
         });
     }
-    function syncHomeLibraryTitles() {
-        if (!enabled() || !settings.homeLibraryNamesOnly || !home()) {
+    function syncHomeLibraryTitles(on) {
+        if (!on || !settings.homeLibraryNamesOnly || !home()) {
             clearHomeLibraryTitles();
             return;
         }
@@ -1674,8 +1674,7 @@
         const borderTop = parseFloat(cardStyle.borderTopWidth) || 0;
         const borderBottom = parseFloat(cardStyle.borderBottomWidth) || 0;
         const headerRect = header.getBoundingClientRect();
-        // Offsets run from the inline-start edge (the right one in RTL), as the stylesheet places
-        // them; their -left names stay so either file can reach users first from the CDN.
+        // Offsets run from the inline-start edge (the right one in RTL), as the stylesheet places them.
         const rtl = getComputedStyle(toolbar).direction === 'rtl';
         const fromStart = (rect, box) => rtl ? box.right - rect.right : rect.left - box.left;
         if (compact) {
@@ -2053,13 +2052,18 @@
             shield?.remove();
             if (node.hasAttribute('data-lg-tooltip-held')) node.removeAttribute('data-lg-tooltip-held');
         }
-        function keepHeldTooltip(node, label) {
+        // Title - Moved to the themed hint; it also names an unnamed control, as natively, until it
+        // empties or the page names the control.
+        function takeTitle(node, label) {
             setAttribute(node, 'data-lg-tooltip', label);
             if (label.trim() && node.matches('button,a,[role="button"]') && mayName(node)) {
                 setOwnedAttribute(node, 'aria-label', label, 'tooltip');
             } else {
                 releaseOwnedAttribute(node, 'aria-label', 'tooltip');
             }
+        }
+        function keepHeldTooltip(node, label) {
+            takeTitle(node, label);
             if (!node.querySelector(':scope > [data-lg-tooltip-shield]')) {
                 const shield = element('span');
                 shield.setAttribute('data-lg-tooltip-shield', '');
@@ -2102,8 +2106,7 @@
             rivals.set(node, value);
             return true;
         }
-        // An empty title still moves: it stops a parent hint, as natively. A title also names an
-        // unnamed control, as natively, until it empties or the page names the control.
+        // An empty title still moves: it stops a parent hint, as natively.
         function claim(node) {
             if (!claiming || !(node instanceof Element) || !claimable(node)) return;
             if (heldPlay(node)) {
@@ -2119,12 +2122,7 @@
                 return;
             }
             node.removeAttribute('title');
-            setAttribute(node, 'data-lg-tooltip', fresh);
-            if (fresh.trim() && node.matches('button,a,[role="button"]') && mayName(node)) {
-                setOwnedAttribute(node, 'aria-label', fresh, 'tooltip');
-            } else {
-                releaseOwnedAttribute(node, 'aria-label', 'tooltip');
-            }
+            takeTitle(node, fresh);
             if (node === active && !popup.hidden) show();
         }
         const claimTree = root => {
@@ -2388,7 +2386,7 @@
         } else {
             collectionFilterController.stop();
         }
-        syncHomeLibraryTitles();
+        syncHomeLibraryTitles(on);
         if (on) {
             syncHomeSession(api, key);
             syncHero();
@@ -2469,7 +2467,6 @@
             params,
             route,
             sameId,
-            enabled,
             applyCore: applyCoreSettings
         },
         stop() {

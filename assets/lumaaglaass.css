@@ -256,8 +256,6 @@ html[data-theme="dark"] .MuiTypography-root {
 }
 
 .pageTitle {
-    margin-top: auto;
-    margin-bottom: auto;
     font-size: x-large;
     opacity: 0.8;
     font-weight: 500;
@@ -475,11 +473,6 @@ html[data-theme="dark"] header.MuiAppBar-root .MuiBox-root {
     margin: 4px;
 }
 
-.withSectionTabs .headerTop {
-    width: 100% !important;
-    align-self: center !important;
-}
-
 html[data-theme="dark"] .MuiToolbar-root {
     min-height: 64px;
 }
@@ -494,18 +487,6 @@ svg.MuiSvgIcon-root[data-testid="QuizIcon"] {
 
 svg.MuiSvgIcon-root[data-testid="QuizIcon"] > * {
     visibility: hidden;
-}
-
-@media (max-width: 100em) {
-    .withSectionTabs .headerTop {
-        padding-bottom: 0;
-    }
-}
-
-@media (min-width: 75em) {
-    .headerTabs.sectionTabs {
-        margin-top: -4.9em !important;
-    }
 }
 
 @media (max-width: 26em) {
@@ -850,10 +831,6 @@ html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiBu
 
 .emby-textarea {
     font-size: 10pt;
-}
-
-.emby-select {
-    padding: .35em 1.9em .35em .35em;
 }
 
 .emby-input,
@@ -1310,7 +1287,6 @@ body .dialog.formDialog .dialogContentInner {
 }
 
 .listItem {
-    padding-left: 1em;
     margin-bottom: 2px !important;
 }
 
@@ -1341,10 +1317,6 @@ body .dialog.formDialog .dialogContentInner {
 .secondary.listItem-overview.listItemBodyText {
     height: unset !important;
     margin: 0;
-}
-
-.layout-mobile .listItemImageButton {
-    background: rgba(0, 0, 0, 0);
 }
 
 .listItemImage.listItemImage-large.itemAction.lazy {
@@ -1774,7 +1746,6 @@ header.MuiAppBar-root .MuiButtonGroup-root:empty {
 }
 
 .detailButton {
-    border-radius: var(--lg-radius);
     max-width: 15vw !important;
 }
 
@@ -1800,7 +1771,6 @@ header.MuiAppBar-root .MuiButtonGroup-root:empty {
 }
 
 #itemDetailPage .detailButton {
-    padding: 8px !important;
     margin-inline-end: var(--lg-space-button-group) !important;
 }
 
@@ -1844,7 +1814,6 @@ header.MuiAppBar-root .MuiButtonGroup-root:empty {
 .layout-desktop #itemDetailPage .btnPlay,
 .layout-tv #itemDetailPage .btnPlay {
     margin-inline-end: 12px !important;
-    padding: .4em 1.4em .4em 1em !important;
 }
 
 /* Playback - Version search spins in the pill's icon slot: the label stays, and the
@@ -2583,11 +2552,6 @@ html.lg-has-last-backdrop .page:not(.hide):not([hidden]) {
     background-color: transparent !important;
 }
 
-.verticalSection,
-.settingsContainer .MuiStack-root .MuiStack-root {
-    animation: none !important;
-}
-
 .sectionTitle,
 .settingsContainer .sectionTitle {
     letter-spacing: -.025em;
@@ -2731,36 +2695,40 @@ html[data-theme="dark"] body .emby-scrollbuttons .emby-scrollbuttons-button:is(:
 }
 
 @media (max-width: 900px) {
-    body :is(.homePage,.itemDetailPage,.libraryPage) :is(.sectionTitleContainer,.sectionTitle,.sectionTitleTextButton):has(~ .emby-scrollbuttons:not(.hide):not([hidden])) {
-        box-sizing: border-box;
-        min-width: 0;
-        padding-inline-end: 104px !important;
-    }
+    body :is(.homePage,.itemDetailPage,.libraryPage) {
+        & :is(.sectionTitleContainer,.sectionTitle,.sectionTitleTextButton):has(~ .emby-scrollbuttons:not(.hide):not([hidden])) {
+            box-sizing: border-box;
+            min-width: 0;
+            padding-inline-end: 104px !important;
+        }
 
-    body :is(.homePage,.itemDetailPage,.libraryPage) .sectionTitleTextButton {
-        max-width: 100%;
-        min-width: 0;
-        white-space: normal;
-    }
+        & .sectionTitleTextButton {
+            max-width: 100%;
+            min-width: 0;
+            white-space: normal;
+        }
 
-    body :is(.homePage,.itemDetailPage,.libraryPage) .sectionTitle {
-        overflow-wrap: anywhere;
-    }
+        & .sectionTitle {
+            overflow-wrap: anywhere;
+        }
 
-    body :is(.homePage,.itemDetailPage,.libraryPage) .emby-scrollbuttons {
-        min-width: 88px;
-        padding-top: 0;
+        & .emby-scrollbuttons {
+            min-width: 88px;
+            padding-top: 0;
+        }
     }
 }
 
 @media (max-width: 640px) {
     /* Rows - Phones swipe natively, so the scroll arrows are hidden. */
-    html body :is(.homePage,.itemDetailPage,.libraryPage) .emby-scrollbuttons {
-        display: none !important;
-    }
+    html body :is(.homePage,.itemDetailPage,.libraryPage) {
+        & .emby-scrollbuttons {
+            display: none !important;
+        }
 
-    html body :is(.homePage,.itemDetailPage,.libraryPage) :is(.sectionTitleContainer,.sectionTitle,.sectionTitleTextButton):has(~ .emby-scrollbuttons:not(.hide):not([hidden])) {
-        padding-inline-end: 0 !important;
+        & :is(.sectionTitleContainer,.sectionTitle,.sectionTitleTextButton):has(~ .emby-scrollbuttons:not(.hide):not([hidden])) {
+            padding-inline-end: 0 !important;
+        }
     }
 
     html body .homePage .sectionTitleTextButton,
@@ -2800,20 +2768,11 @@ html[data-theme="dark"] body .emby-scrollbuttons .emby-scrollbuttons-button:is(:
 /* Navigation                                                             */
 /* ---------------------------------------------------------------------- */
 
-.skinHeader .headerButton {
-    min-width: var(--lg-size-action);
-    min-height: var(--lg-size-action);
-}
-
 .skinHeader .headerTabs {
-    max-width: 100%;
-    margin-top: 0;
-    padding-top: 0;
     font-size: 100%;
 }
 
 .skinHeader .emby-tab-button {
-    min-height: var(--lg-size-action);
     letter-spacing: 0;
     font-weight: 600;
 }
@@ -3470,7 +3429,6 @@ html body :is(.lg-source-dialog-close,.lg-player-dialog-close,.lg-player-season-
     padding: 0;
     border-radius: 50%;
     font: inherit;
-    cursor: pointer;
 }
 
 html body :is(.lg-source-dialog-close,.lg-player-dialog-close) .material-icons {
@@ -3493,7 +3451,6 @@ html body :is(.lg-source-panel-option,.lg-source-dialog-option,.lg-player-dialog
     text-align: start;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    cursor: pointer;
 }
 
 html body :is(.MuiMenu-paper .MuiMenuItem-root, .lg-source-panel-option,.lg-source-dialog-option,.lg-player-dialog-option) {
@@ -4040,7 +3997,6 @@ html body .cardImageContainer.defaultCardBackground {
     flex-shrink: 0;
 }
 
-/* Home - The controls hold the dots alone. */
 .lg-hero-controls {
     position: absolute;
     bottom: 12px;
@@ -4094,7 +4050,6 @@ html body .cardImageContainer.defaultCardBackground {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
 
     &::before {
         content: "";
@@ -4447,52 +4402,52 @@ html.lg-has-library-card header.MuiAppBar-root {
             align-content: flex-start;
             justify-content: flex-start;
             gap: 34px var(--lg-space-button-group);
-        }
 
-        & > .MuiToolbar-root:nth-child(2).lg-is-in-card > .MuiBox-root {
-            order: -1;
-            flex: 0 0 100%;
-            justify-content: flex-start;
-            min-height: 0;
-        }
+            & > .MuiBox-root {
+                order: -1;
+                flex: 0 0 100%;
+                justify-content: flex-start;
+                min-height: 0;
+            }
 
-        & > .MuiToolbar-root:nth-child(2).lg-is-in-card > .MuiStack-root:last-child {
-            order: 0;
-            flex: 0 1 auto !important;
-            width: auto !important;
-            min-width: 0;
-            margin: 0 !important;
-            justify-content: flex-start;
-            overflow: visible;
-        }
+            & > .MuiStack-root:last-child {
+                order: 0;
+                flex: 0 1 auto !important;
+                width: auto !important;
+                min-width: 0;
+                margin: 0 !important;
+                justify-content: flex-start;
+                overflow: visible;
+            }
 
-        & > .MuiToolbar-root:nth-child(2).lg-is-in-card.lg-has-pager {
-            row-gap: 16px;
-        }
+            &.lg-has-pager {
+                row-gap: 16px;
+            }
 
-        & > .MuiToolbar-root:nth-child(2).lg-is-in-card.lg-has-counter:not(.lg-has-pager) {
-            row-gap: 28px;
-        }
+            &.lg-has-counter:not(.lg-has-pager) {
+                row-gap: 28px;
+            }
 
-        & > .MuiToolbar-root:nth-child(2).lg-is-in-card.lg-has-pager > .MuiBox-root {
-            display: flex;
-            align-items: center;
-            min-height: var(--lg-size-action);
-        }
+            &.lg-has-pager > .MuiBox-root {
+                display: flex;
+                align-items: center;
+                min-height: var(--lg-size-action);
+            }
 
-        & > .MuiToolbar-root:nth-child(2).lg-is-in-card.lg-has-pager > .MuiStack-root:last-child {
-            position: static !important;
-        }
+            &.lg-has-pager > .MuiStack-root:last-child {
+                position: static !important;
+            }
 
-        & > .MuiToolbar-root:nth-child(2).lg-is-in-card.lg-has-pager > .MuiStack-root:last-child > .MuiButtonGroup-root:nth-child(3) {
-            position: absolute !important;
-            top: 0;
-            inset-inline-start: var(--lg-library-pager-start,112px);
-            margin: 0 !important;
-        }
+            &.lg-has-pager > .MuiStack-root:last-child > .MuiButtonGroup-root:nth-child(3) {
+                position: absolute !important;
+                top: 0;
+                inset-inline-start: var(--lg-library-pager-start,112px);
+                margin: 0 !important;
+            }
 
-        & > .MuiToolbar-root:nth-child(2).lg-is-in-card > .MuiButtonBase-root {
-            order: 1;
+            & > .MuiButtonBase-root {
+                order: 1;
+            }
         }
     }
 
@@ -4695,16 +4650,16 @@ html[data-theme="dark"] header.MuiAppBar-root button[aria-controls="library-view
     font: inherit !important;
     font-size: 14px !important;
     line-height: 1.4 !important;
-}
 
-html[data-theme="dark"] header.MuiAppBar-root button[aria-controls="library-view-menu"] .MuiTypography-root {
-    font: inherit !important;
-}
+    & .MuiTypography-root {
+        font: inherit !important;
+    }
 
-html[data-theme="dark"] header.MuiAppBar-root button[aria-controls="library-view-menu"] .MuiButton-endIcon {
-    display: grid;
-    place-items: center;
-    margin-inline-start: 8px;
+    & .MuiButton-endIcon {
+        display: grid;
+        place-items: center;
+        margin-inline-start: 8px;
+    }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -4741,7 +4696,6 @@ html[data-theme="dark"] header.MuiAppBar-root button[aria-controls="library-view
     font-weight: 600;
     color: var(--lg-color-text);
     background: transparent;
-    cursor: pointer;
     overflow-wrap: anywhere;
 }
 
@@ -4810,7 +4764,6 @@ body #itemDetailPage.itemDetailPage:is(.lg-collection-page,[data-lg-detail-poste
 
     & .mainDetailButtons .detailButton {
         margin: 0 !important;
-        min-height: var(--lg-size-action);
     }
 
     & .detailSectionContent > :empty,
@@ -4868,10 +4821,6 @@ body #itemDetailPage.itemDetailPage.lg-collection-page {
         font-family: inherit;
         font-size: var(--lg-page-card-title-size) !important;
         font-weight: var(--lg-page-card-title-weight) !important;
-    }
-
-    & .mainDetailButtons .detailButton {
-        box-sizing: border-box;
     }
 
     & .detailPagePrimaryContainer > .detailImageContainer {
@@ -5789,44 +5738,46 @@ body :is(#castContent,#guestCastContent) .cardText {
         flex-basis: 100%;
     }
 
-    html body #itemDetailPage #childrenContent .listItem[data-type="Episode"],
-    html body #itemDetailPage #childrenContent .listItem[data-type="Episode"] > .listItem-content {
-        flex-wrap: wrap;
-        min-width: 0;
-        max-width: 100%;
-    }
+    html body #itemDetailPage #childrenContent .listItem[data-type="Episode"] {
+        &,
+        & > .listItem-content {
+            flex-wrap: wrap;
+            min-width: 0;
+            max-width: 100%;
+        }
 
-    html body #itemDetailPage #childrenContent .listItem[data-type="Episode"] .listItemImage {
-        width: 100% !important;
-        height: auto !important;
-        aspect-ratio: 16 / 9;
-        min-width: 0;
-        max-width: 100%;
-        margin: 0 !important;
-        flex: 0 0 100%;
-    }
+        & .listItemImage {
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 16 / 9;
+            min-width: 0;
+            max-width: 100%;
+            margin: 0 !important;
+            flex: 0 0 100%;
+        }
 
-    html body #itemDetailPage #childrenContent .listItem[data-type="Episode"] .listItemBody {
-        flex: 1 1 100%;
-        width: 100%;
-        min-width: 0;
-        padding: 12px 0;
-    }
+        & .listItemBody {
+            flex: 1 1 100%;
+            width: 100%;
+            min-width: 0;
+            padding: 12px 0;
+        }
 
-    html body #itemDetailPage #childrenContent .listItem[data-type="Episode"] .listViewUserDataButtons {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: var(--lg-space-button-group);
-        flex: 0 1 100%;
-        width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-        padding: 4px;
-    }
+        & .listViewUserDataButtons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: var(--lg-space-button-group);
+            flex: 0 1 100%;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 4px;
+        }
 
-    html body #itemDetailPage #childrenContent .listItem[data-type="Episode"] .listViewUserDataButtons .listItemButton {
-        margin: 0 !important;
+        & .listViewUserDataButtons .listItemButton {
+            margin: 0 !important;
+        }
     }
 
     body #itemDetailPage .detailRibbon .mainDetailButtons {
@@ -5843,91 +5794,89 @@ body :is(#castContent,#guestCastContent) .cardText {
 
 /* Stacked - Centred text and actions; same condition as the poster layout above. */
 @media (max-width: 480px), (max-width: 640px) and (orientation: portrait) {
-    /* Titles - The doubled id outranks the poster layout's own !important rules. */
-    html body #itemDetailPage#itemDetailPage :is(.nameContainer,.infoWrapper) {
-        min-width: 0;
-        max-width: 100%;
-        height: auto !important;
-        text-align: center !important;
-    }
+    html body #itemDetailPage#itemDetailPage {
+        /* Titles - The doubled id outranks the poster layout's own !important rules. */
+        & :is(.nameContainer,.infoWrapper) {
+            min-width: 0;
+            max-width: 100%;
+            height: auto !important;
+            text-align: center !important;
+        }
 
-    html body #itemDetailPage#itemDetailPage .nameContainer :is(.itemName,a) {
-        white-space: normal !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
-        -webkit-line-clamp: unset !important;
-        line-clamp: unset !important;
-        max-height: none !important;
-        height: auto !important;
-        overflow-wrap: anywhere;
-        text-align: center !important;
-    }
+        & .nameContainer :is(.itemName,a) {
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+            -webkit-line-clamp: unset !important;
+            line-clamp: unset !important;
+            max-height: none !important;
+            height: auto !important;
+            overflow-wrap: anywhere;
+            text-align: center !important;
+        }
 
-    html body #itemDetailPage#itemDetailPage .itemName {
-        display: block !important;
-    }
+        & .itemName {
+            display: block !important;
+        }
 
-    html body #itemDetailPage#itemDetailPage .itemMiscInfo {
-        justify-content: center !important;
-        text-align: center !important;
-        flex-wrap: wrap !important;
-        max-width: 100%;
-        white-space: normal;
-    }
+        & .itemMiscInfo {
+            justify-content: center !important;
+            text-align: center !important;
+            flex-wrap: wrap !important;
+            max-width: 100%;
+            white-space: normal;
+        }
 
-    html body #itemDetailPage#itemDetailPage .overview {
-        text-align: center;
-        margin-inline: auto;
-    }
+        & .overview {
+            text-align: center;
+            margin-inline: auto;
+        }
 
-    /* Actions - Play above a centred row of round actions; the doubled id outranks the poster
-       layout's own !important rules. */
-    html body #itemDetailPage#itemDetailPage .mainDetailButtons:has(> .btnPlay:not(.hide):not([hidden])) {
-        --lg-detail-action-count: 1;
-        display: grid !important;
-        grid-template-columns: repeat(var(--lg-detail-action-count),minmax(0,1fr));
-        gap: var(--lg-space-button-group) !important;
-        width: min(100%,max(112px,calc(var(--lg-detail-action-count) * var(--lg-size-action) + (var(--lg-detail-action-count) - 1) * var(--lg-space-button-group)))) !important;
-        align-self: center;
-        justify-self: center;
-        margin-inline: auto !important;
-        padding: 0 !important;
-    }
+        /* Actions - Play above a centred row of round actions; the doubled id outranks the poster
+           layout's own !important rules. */
+        & .mainDetailButtons:has(> .btnPlay:not(.hide):not([hidden])) {
+            --lg-detail-action-count: 1;
+            display: grid !important;
+            grid-template-columns: repeat(var(--lg-detail-action-count),minmax(0,1fr));
+            gap: var(--lg-space-button-group) !important;
+            width: min(100%,max(112px,calc(var(--lg-detail-action-count) * var(--lg-size-action) + (var(--lg-detail-action-count) - 1) * var(--lg-space-button-group)))) !important;
+            align-self: center;
+            justify-self: center;
+            margin-inline: auto !important;
+            padding: 0 !important;
+        }
 
-    html body #itemDetailPage#itemDetailPage .mainDetailButtons:has(> :nth-child(1 of .detailButton:not(.btnPlay):not(.hide):not([hidden]))) {
-        --lg-detail-action-count: 1;
-    }
+        & .mainDetailButtons:has(> :nth-child(2 of .detailButton:not(.btnPlay):not(.hide):not([hidden]))) {
+            --lg-detail-action-count: 2;
+        }
 
-    html body #itemDetailPage#itemDetailPage .mainDetailButtons:has(> :nth-child(2 of .detailButton:not(.btnPlay):not(.hide):not([hidden]))) {
-        --lg-detail-action-count: 2;
-    }
+        & .mainDetailButtons:has(> :nth-child(3 of .detailButton:not(.btnPlay):not(.hide):not([hidden]))) {
+            --lg-detail-action-count: 3;
+        }
 
-    html body #itemDetailPage#itemDetailPage .mainDetailButtons:has(> :nth-child(3 of .detailButton:not(.btnPlay):not(.hide):not([hidden]))) {
-        --lg-detail-action-count: 3;
-    }
+        & .mainDetailButtons:has(> :nth-child(4 of .detailButton:not(.btnPlay):not(.hide):not([hidden]))) {
+            --lg-detail-action-count: 4;
+        }
 
-    html body #itemDetailPage#itemDetailPage .mainDetailButtons:has(> :nth-child(4 of .detailButton:not(.btnPlay):not(.hide):not([hidden]))) {
-        --lg-detail-action-count: 4;
-    }
+        & .mainDetailButtons:has(> :nth-child(5 of .detailButton:not(.btnPlay):not(.hide):not([hidden]))) {
+            --lg-detail-action-count: 5;
+        }
 
-    html body #itemDetailPage#itemDetailPage .mainDetailButtons:has(> :nth-child(5 of .detailButton:not(.btnPlay):not(.hide):not([hidden]))) {
-        --lg-detail-action-count: 5;
-    }
+        & .mainDetailButtons:has(> .btnPlay:not(.hide):not([hidden])) > .btnPlay {
+            grid-column: 1 / -1;
+            grid-row: 1;
+            width: 100% !important;
+            margin: 0 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
 
-    html body #itemDetailPage#itemDetailPage .mainDetailButtons:has(> .btnPlay:not(.hide):not([hidden])) > .btnPlay {
-        grid-column: 1 / -1;
-        grid-row: 1;
-        width: 100% !important;
-        margin: 0 !important;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-    }
-
-    html body #itemDetailPage#itemDetailPage .mainDetailButtons:has(> .btnPlay:not(.hide):not([hidden])) > .detailButton:not(.btnPlay):not(.hide):not([hidden]) {
-        justify-self: center;
-        margin: 0 !important;
+        & .mainDetailButtons:has(> .btnPlay:not(.hide):not([hidden])) > .detailButton:not(.btnPlay):not(.hide):not([hidden]) {
+            justify-self: center;
+            margin: 0 !important;
+        }
     }
 }
 
@@ -6433,8 +6382,8 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
         }
     }
 
-    /* Glass - Flat and icon buttons take the control blur on hover; header buttons keep the panel
-       blur of the header (Navigation). */
+    /* Glass - Flat and icon buttons take the control blur on hover; header buttons have their own
+       glass (Navigation). */
     :is(.button-flat,.paper-icon-button-light:not(:disabled):not([aria-disabled="true"])):not(.headerButton):hover {
         -webkit-backdrop-filter: blur(var(--lg-blur-control)) !important;
         backdrop-filter: blur(var(--lg-blur-control)) !important;
