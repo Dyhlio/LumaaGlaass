@@ -901,7 +901,11 @@
             node.href = assetUrl(asset.file);
         }
         const settle = loaded => {
-            if (stopped) return;
+            // Removing its element does not cancel a script: it ends here, unless a new instance took over.
+            if (stopped) {
+                if (asset.key && !window[KEY]) window[asset.key]?.stop();
+                return;
+            }
             state.loading = false;
             state.running = loaded ? wanted : '';
             state.failed = loaded ? '' : wanted;
