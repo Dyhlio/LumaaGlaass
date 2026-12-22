@@ -547,8 +547,22 @@
         render(state);
         void loadEpisode(state, false);
     }
+    // Waiting - Jellyfin may render its buttons after the item's answer: the row stays hidden until Info
+    // replaces Play, or until that rendering shows the item has none.
+    const actionsObserver = new MutationObserver(() => {
+        if (current) current.rendered = true;
+        syncDetails();
+    });
+    function awaitActions(state) {
+        const actions = state.page.querySelector('.mainDetailButtons');
+        const waiting = Boolean(actions && infoLabel()) && !state.rendered && Date.now() < state.pendingUntil;
+        state.page.toggleAttribute('data-lg-media-pending', waiting);
+        if (waiting) actionsObserver.observe(actions, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        else actionsObserver.disconnect();
+    }
     function clearDetails() {
         if (!current) return;
+        actionsObserver.disconnect();
         current.page.removeAttribute('data-lg-media-hide-main');
         current.page.removeAttribute('data-lg-media-pending');
         current.button?.remove();
@@ -578,6 +592,8 @@
     function syncDetails() {
         const ctx = context();
         if (!matches(current, ctx)) {
+            // Left - The page stays on screen until Jellyfin swaps views: its native buttons must not return.
+            if (!ctx && visible(current?.page)) return;
             clearDetails();
             if (!ctx) return;
             current = { ...ctx, loading: false, pendingUntil: Date.now() + 2000 };
@@ -606,11 +622,13 @@
             clearDetails();
             return;
         }
-        if (!state.button) {
-            mount(state);
-        } else {
+        if (state.button) {
             render(state);
+            return;
         }
+        mount(state);
+        if (state.button) actionsObserver.disconnect();
+        else awaitActions(state);
     }
     // Clicks - The Info button never reaches a native playback handler.
     function onDetailsClick(event) {
