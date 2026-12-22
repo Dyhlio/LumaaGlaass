@@ -2023,7 +2023,6 @@ html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiBu
     backdrop-filter: blur(var(--lg-blur-panel)) !important;
     -webkit-backdrop-filter: blur(var(--lg-blur-panel)) !important;
     border-radius: calc(32px * var(--lg-radius-scale));
-    box-shadow: var(--lg-shadow-card);
     border: solid 1px var(--lg-edge) !important;
 }
 
@@ -2032,7 +2031,6 @@ html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiBu
     border-radius: calc(12px * var(--lg-radius-scale)) !important;
     padding: 0 !important;
     background-color: transparent !important;
-    box-shadow: none !important;
     border: none !important;
     margin: 8px !important;
     -webkit-backdrop-filter: none !important;
@@ -2147,7 +2145,6 @@ html[data-theme="dark"] .settingsContainer .MuiFormHelperText-root.MuiFormHelper
     padding: 0 !important;
     border-radius: 0;
     background: none !important;
-    box-shadow: none;
     border: none !important;
 }
 
@@ -6007,13 +6004,6 @@ html body #searchPage #searchTextInput::placeholder {
 /* ---------------------------------------------------------------------- */
 /* Settings and sign-in                                                   */
 /* ---------------------------------------------------------------------- */
-
-/* Settings - Top-level sections rest flat on the page, without the card shadow of the settings
-   glass (Part 1 Settings and sign-in). */
-body :is(.readOnlyContent > .verticalSection, #userProfilePage .readOnlyContent, #languagePreferencesPage .settingsContainer > .verticalSection, .subtitleAppearanceSection, .homeScreenSettingsContainer > .verticalSection-extrabottompadding, .homeScreenSettingsContainer .perLibrarySettings) {
-    color: var(--lg-color-text);
-    box-shadow: none !important;
-}
 
 /* Settings - Fixed circle dimensions prevent icon overflow. */
 body #myPreferencesMenuPage .readOnlyContent .listItemIcon {
