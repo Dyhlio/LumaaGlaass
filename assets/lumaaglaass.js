@@ -6,11 +6,12 @@
     // =====================================================================
     // Configuration
     // =====================================================================
-    // Options - window.LumaaGlaassOptions = { preferences, homeCarousel, homeCarouselIndicators,
+    // Options - window.LumaaGlaassOptions = { preferences, homeCarousel, homeCarouselIndicators, homeCarouselProgress,
     // homeLibraryNamesOnly, collectionFilter }: true or false, 'dots' or 'segments' for the indicators.
     // Docs: customization.md#home-carousel, #home-library-titles, #collection-filter, #settings-page.
     const defaults = {
-        preferences: false, homeCarousel: true, homeCarouselIndicators: 'dots', homeLibraryNamesOnly: false, collectionFilter: true
+        preferences: false, homeCarousel: true, homeCarouselIndicators: 'dots', homeCarouselProgress: true,
+        homeLibraryNamesOnly: false, collectionFilter: true
     };
     const configured = window.LumaaGlaassOptions || {};
     const flag = (value, fallback) => typeof value === 'boolean' ? value : fallback;
@@ -19,6 +20,7 @@
     const loaderSettings = Object.freeze({
         homeCarousel: flag(configured.homeCarousel, defaults.homeCarousel),
         homeCarouselIndicators: choice(configured.homeCarouselIndicators, defaults.homeCarouselIndicators, INDICATORS),
+        homeCarouselProgress: flag(configured.homeCarouselProgress, defaults.homeCarouselProgress),
         homeLibraryNamesOnly: flag(configured.homeLibraryNamesOnly, defaults.homeLibraryNamesOnly),
         collectionFilter: flag(configured.collectionFilter, defaults.collectionFilter)
     });
@@ -46,12 +48,14 @@
         const next = values ? Object.freeze({
             homeCarousel: flag(values.homeCarousel, loaderSettings.homeCarousel),
             homeCarouselIndicators: choice(values.homeCarouselIndicators, loaderSettings.homeCarouselIndicators, INDICATORS),
+            homeCarouselProgress: flag(values.homeCarouselProgress, loaderSettings.homeCarouselProgress),
             homeLibraryNamesOnly: flag(values.homeLibraryNamesOnly, loaderSettings.homeLibraryNamesOnly),
             collectionFilter: flag(values.collectionFilter, loaderSettings.collectionFilter)
         }) : loaderSettings;
         if (next.homeCarousel !== settings.homeCarousel) clearHome();
         settings = next;
         syncHeroIndicators();
+        syncHeroProgress();
         schedule();
     }
 
@@ -1184,13 +1188,17 @@
         syncHeroProgress();
         wasRunning = running;
         lastTick = now;
-        if (running) clock = setTimeout(tick, 100);
+        if (running) clock = setTimeout(tick, settings.homeCarouselProgress ? 100 : 250);
     }
     // Progress - The current dot fills in steps of the clock, half a pixel each: a CSS animation would
-    // keep the browser drawing an idle page. A banner that never advances on its own keeps it full.
+    // keep the browser drawing an idle page. Without the property, the bar is full (stylesheet).
     function syncHeroProgress() {
-        if (!heroParts || items.length < 2 || motion.matches) return;
-        heroParts.dotRow.style.setProperty('--lg-hero-progress', (elapsed / SLIDE_DURATION).toFixed(3));
+        if (!heroParts) return;
+        if (settings.homeCarouselProgress && items.length > 1 && !motion.matches) {
+            heroParts.dotRow.style.setProperty('--lg-hero-progress', (elapsed / SLIDE_DURATION).toFixed(3));
+        } else {
+            heroParts.dotRow.style.removeProperty('--lg-hero-progress');
+        }
     }
     // Playback - Open the details page (a series' next episode); playback stays the user's choice there.
     async function play(item, button) {

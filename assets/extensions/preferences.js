@@ -81,6 +81,8 @@
             SettingsHomeCarousel: 'Home carousel',
             SettingsHomeCarouselHelp: 'Rotating artwork on the home page. Off, a still media background remains.',
             SettingsHomeCarouselIndicators: 'Carousel indicators',
+            SettingsHomeCarouselProgress: 'Carousel progress',
+            SettingsHomeCarouselProgressHelp: 'The current slide’s bar fills until the next one. Off, it stays full.',
             SettingsHomeLibraryNamesOnly: 'Recently added titles',
             SettingsHomeLibraryNamesOnlyHelp: 'Shows only the library name on Recently Added rows on the home page.',
             SettingsCollectionFilter: 'Collection filter',
@@ -271,6 +273,8 @@
             SettingsHomeCarousel: 'Carrousel d’accueil',
             SettingsHomeCarouselHelp: 'Images défilantes sur l’accueil. Désactivé, un fond fixe reste affiché.',
             SettingsHomeCarouselIndicators: 'Indicateurs du carrousel',
+            SettingsHomeCarouselProgress: 'Progression du carrousel',
+            SettingsHomeCarouselProgressHelp: 'La barre de l’image en cours se remplit jusqu’à la suivante. Désactivé, elle reste pleine.',
             SettingsHomeLibraryNamesOnly: 'Titres des ajouts récents',
             SettingsHomeLibraryNamesOnlyHelp: 'Affiche uniquement le nom de la médiathèque sur les rangées Ajouts récents de l’accueil.',
             SettingsCollectionFilter: 'Filtre des collections',
@@ -465,6 +469,7 @@
     const RECOMMENDED_VALUES = Object.freeze({
         homeCarousel: true,
         homeCarouselIndicators: 'dots',
+        homeCarouselProgress: true,
         homeLibraryNamesOnly: true,
         collectionFilter: true,
         hideCountIndicators: true,
@@ -511,6 +516,9 @@
                 },
                 {
                     path: 'homeCarouselIndicators', label: 'SettingsHomeCarouselIndicators', choices: ['dots', 'segments']
+                },
+                {
+                    path: 'homeCarouselProgress', label: 'SettingsHomeCarouselProgress', help: 'SettingsHomeCarouselProgressHelp'
                 },
                 {
                     path: 'homeLibraryNamesOnly', label: 'SettingsHomeLibraryNamesOnly',
@@ -886,6 +894,7 @@
         host.applyCore(activePreferences ? {
             homeCarousel: activePreferences.homeCarousel,
             homeCarouselIndicators: activePreferences.homeCarouselIndicators,
+            homeCarouselProgress: activePreferences.homeCarouselProgress,
             homeLibraryNamesOnly: activePreferences.homeLibraryNamesOnly,
             collectionFilter: activePreferences.collectionFilter
         } : null);

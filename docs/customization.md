@@ -49,11 +49,11 @@ display preferences, so they follow the account on every device. The browser
 cache only applies the last saved choice while the server answer is loading.
 
 An account with no saved choices starts with the built-in **Recommended** profile,
-except for `homeCarousel`, `homeCarouselIndicators`, `homeLibraryNamesOnly` and
-`collectionFilter` when the main loader changes them from their defaults (such as
-`homeCarousel: false`): those start from the loader's value, and each account can
-still change them. A loader that repeats the defaults, like the README one, keeps
-the Recommended profile.
+except for `homeCarousel`, `homeCarouselIndicators`, `homeCarouselProgress`,
+`homeLibraryNamesOnly` and `collectionFilter` when the main loader changes them from
+their defaults (such as `homeCarousel: false`): those start from the loader's value,
+and each account can still change them. A loader that repeats the defaults, like the
+README one, keeps the Recommended profile.
 Existing saved settings are preserved. **Reset to defaults** restores these
 starting settings and clears custom theme-variable overrides.
 
@@ -83,7 +83,7 @@ The built-in **Recommended** profile matches the suggested choices shown here:
 
 | Area | Recommended settings |
 | --- | --- |
-| Theme | Home carousel with dots, library-only recent titles, mixed-collection filter and hidden count indicators on |
+| Theme | Home carousel with dots and progress, library-only recent titles, mixed-collection filter and hidden count indicators on |
 | Player controls | Version and episode switchers on |
 | Versions and tracks | Native |
 | Thumbnails | Movies, series, seasons, collections, libraries and folders hidden; episodes use Information |
@@ -169,9 +169,12 @@ When the system asks for reduced motion, the carousel never advances on its own
 and the pause button is hidden.
 
 The current slide's indicator fills until the next one, and stops while the carousel
-waits; with reduced motion it stays full. `homeCarouselIndicators` sets their look, in
-the same loader or on the settings page (**Carousel indicators**). A missing or invalid
-value uses `'dots'`:
+waits; with reduced motion it stays full. Set `homeCarouselProgress: false` in the same
+loader, or turn off **Carousel progress** on the settings page, to keep it full while the
+slides still change.
+
+`homeCarouselIndicators` sets the look of the indicators, in the same loader or on the
+settings page (**Carousel indicators**). A missing or invalid value uses `'dots'`:
 
 | Value | Indicators |
 | --- | --- |
