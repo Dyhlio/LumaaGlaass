@@ -1047,7 +1047,9 @@
             importedProfile: null, profileBusy: false });
         apply.addEventListener('click', () => applySelectedProfile(state));
         importButton.addEventListener('click', () => input.click());
-        input.addEventListener('change', () => {
+        input.addEventListener('change', event => {
+            // Not a setting: the form's own change handler would replace the import's message.
+            event.stopPropagation();
             const file = input.files?.[0];
             input.value = '';
             if (file) void importProfile(state, file);
