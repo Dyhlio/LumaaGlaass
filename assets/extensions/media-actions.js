@@ -163,10 +163,7 @@
     const setAttribute = (node, name, value) => {
         if (node && node.getAttribute(name) !== value) node.setAttribute(name, value);
     };
-    const setDisabled = (node, value) => {
-        if (node.disabled !== value) node.disabled = value;
-    };
-    // Titles - The main theme moves title to data-lg-tooltip for its styled hint: a title is read from
+    // Titles - The main theme moves title to data-lg-tooltip for its hint: a title is read from
     // either, and written (removed for null) only when it changes.
     const titleOf = node => node.hasAttribute('title') ? node.getAttribute('title') : node.getAttribute('data-lg-tooltip');
     const setTitle = (node, value) => {
@@ -497,21 +494,29 @@
         setText(state.label, label);
         setTitle(state.button, [translate('ItemDetails'), name].filter(Boolean).join(': '));
         setAttribute(state.button, 'aria-label', [label, name].filter(Boolean).join(': '));
-        setDisabled(state.button, state.busy);
         setAttribute(state.button, 'aria-busy', String(state.busy));
         setText(state.status, state.message ? translate(state.message) : '');
     }
+    // Target - Looked up as the button shows, for its hint, then on each click; a click during a lookup
+    // waits for its answer. The button stays enabled, or it would lose the focus.
     async function loadEpisode(state, navigate) {
-        if (state.busy || !valid(state)) return;
+        if (!valid(state)) return;
+        if (navigate) {
+            state.navigate = true;
+            state.message = 'MessagePleaseWait';
+        }
+        if (state.busy) {
+            render(state);
+            return;
+        }
         state.busy = true;
-        state.message = navigate ? 'MessagePleaseWait' : null;
         render(state);
         try {
             const episode = await resolveTarget(state);
             if (!valid(state)) return;
             state.episode = episode;
             state.message = episode ? null : 'MessageNoItemsAvailable';
-            if (navigate && episode) {
+            if (state.navigate && episode) {
                 const query = new URLSearchParams({ id: episode.Id, serverId: state.server });
                 location.hash = '#/details?' + query;
             }
@@ -519,6 +524,7 @@
             if (valid(state)) state.message = 'ErrorDefault';
         } finally {
             state.busy = false;
+            state.navigate = false;
             if (valid(state)) render(state);
         }
     }
@@ -536,6 +542,7 @@
         button.append(icon, label);
         const status = element('p', 'lg-media-details-status');
         status.setAttribute('role', 'status');
+        const focused = originals.includes(document.activeElement);
         state.originals = originals.map(node => ({ node, hidden: node.getAttribute('hidden') }));
         for (const { node } of state.originals) {
             node.setAttribute('data-lg-media-replaced', '');
@@ -543,6 +550,7 @@
         }
         originals[0].before(button);
         actions.after(status);
+        if (focused) button.focus({ preventScroll: true });
         Object.assign(state, { button, label, status });
         render(state);
         void loadEpisode(state, false);
@@ -636,7 +644,7 @@
         if (!button) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        if (current?.button === button && !button.disabled) void loadEpisode(current, true);
+        if (current?.button === button) void loadEpisode(current, true);
     }
     function onViewShow(event) {
         if (event.target instanceof Element && event.target.matches('#itemDetailPage') && event.detail?.params?.id) {
