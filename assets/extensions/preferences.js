@@ -1622,6 +1622,7 @@
             entry.select.trigger.setAttribute('aria-labelledby', label.id);
             control.append(entry.select.shell);
         }
+        text.htmlFor = entry.select ? entry.select.trigger.id : id;
         entry.reset.type = 'button';
         entry.reset.setAttribute('aria-label', translate('SettingsReset') + ' ' + name);
         const icon = element('span', 'material-icons undo');
