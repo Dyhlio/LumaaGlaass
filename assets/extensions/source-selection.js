@@ -337,6 +337,12 @@
             setAttribute(button, 'aria-pressed', String(index === select.selectedIndex));
         });
     }
+    // Rebuild - Polyfin adds sources as it finds them: the focus keeps its place in the list.
+    function replaceRows(list, rows) {
+        const focused = Array.from(list.children).indexOf(document.activeElement);
+        list.replaceChildren(...rows);
+        list.children[focused]?.focus({ preventScroll: true });
+    }
 
     // =====================================================================
     // Panel view
@@ -405,8 +411,7 @@
             setAttribute(list, 'aria-label', label);
             const signature = optionSignature(select);
             if (current.signature !== signature) {
-                const fragment = document.createDocumentFragment();
-                Array.from(select.options).forEach((option, index) => {
+                replaceRows(list, Array.from(select.options, (option, index) => {
                     const button = element('button', 'lg-source-panel-option');
                     button.type = 'button';
                     button.dataset.lgSourceIndex = String(index);
@@ -419,9 +424,8 @@
                     } else {
                         button.textContent = text;
                     }
-                    fragment.append(button);
-                });
-                list.replaceChildren(fragment);
+                    return button;
+                }));
                 current.signature = signature;
             }
             syncRows(list, select);
@@ -491,7 +495,7 @@
             const { list, fields, launch } = active;
             const signature = optionSignature(ctx.select);
             if (signature !== active.signature) {
-                list.replaceChildren(...Array.from(ctx.select.options, (option, index) => {
+                replaceRows(list, Array.from(ctx.select.options, (option, index) => {
                     const button = element('button', 'lg-source-dialog-option', option.textContent);
                     button.type = 'button';
                     button.addEventListener('click', () => {
