@@ -952,6 +952,8 @@
                 if (run === generation) {
                     loading = false;
                     retryAt = Date.now() + 30000;
+                    // Known even if home is left meanwhile: coming back must not wait on an empty shell.
+                    heroEmpty = !items.length;
                 }
             }
         }
@@ -961,7 +963,6 @@
             return;
         }
         // No item to show: the shell leaves, and the rows move up once.
-        heroEmpty = !items.length;
         if (heroEmpty) {
             removeHero();
             return;
