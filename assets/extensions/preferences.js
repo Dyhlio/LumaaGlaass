@@ -483,11 +483,10 @@
     };
 
     // =====================================================================
-    // User preferences
+    // Settings
     // =====================================================================
-    // Preferences - Each user's choices, made on the LumaaGlaass page of Jellyfin's settings menu
-    // (#/mypreferenceslumaaglaass), live in the server's display preferences: they follow the account
-    // on every device. The browser keeps the last answer, applied at start before the server's.
+    // Settings - Each user's choices live in the server's display preferences and follow the account;
+    // the browser keeps the last answer, applied at start before the server's.
     const PREFERENCES_ID = 'lumaaglaass', PREFERENCES_CLIENT = 'lumaaglaass', PREFERENCES_ENTRY = 'settings';
     const PREFERENCES_ROUTE = '#/mypreferenceslumaaglaass', PREFERENCES_TITLE = 'LumaaGlaass';
     const PREFERENCES_CACHE = 'lumaaglaass-settings:';
@@ -536,10 +535,10 @@
         card: 'SettingsModeCard', fade: 'SettingsModeFade', full: 'SettingsModeFull',
         dots: 'SettingsModeDots', segments: 'SettingsModeSegments'
     };
+    // Defaults - The Recommended profile, except the main options the loader changes itself.
+    const startingValue = path => host.loaderChoices?.[path] ?? RECOMMENDED_VALUES[path];
     // Fields - One control each, by its path in the saved object: choices make a select, no choices a
     // switch; asset names the file it loads (Assets).
-    // Defaults are the Recommended profile, except the main options the loader sets itself (loaderChoices).
-    const startingValue = path => host.loaderChoices?.[path] ?? RECOMMENDED_VALUES[path];
     const PREFERENCE_SECTIONS = [
         {
             title: 'SettingsTheme', fields: [
@@ -618,8 +617,7 @@
     const validChoice = (field, value) => field.choices ? field.choices.includes(value) : typeof value === 'boolean';
     const nonNative = value => typeof value === 'string' ? value !== 'native' : Object.values(value).some(nonNative);
     // Assets - The optional files the settings load, by the element id their documented loaders use.
-    // A script reads its options object when it runs and its key's stop() ends it; options() is null
-    // while the file is not wanted.
+    // A script reads its options when it runs; options() is null while the file is not wanted.
     const PREFERENCE_ASSETS = {
         countIndicators: {
             id: 'lg-hide-count-indicators-style', file: 'extensions/hide-count-indicators.css', rule: '.countIndicator',
@@ -641,9 +639,12 @@
             options: ({ mediaActions }) => nonNative(mediaActions) ? mediaActions : null
         }
     };
-    // Theme variables - Every public variable of customization.md#theme-variables, by its table. type
-    // picks the control and unit; css variables name the property a value must be valid for, and
-    // fallback is the documented default shown while the theme's own value applies, else Auto.
+
+    // =====================================================================
+    // Theme variables
+    // =====================================================================
+    // Variables - The tables of customization.md#theme-variables: type picks the control and the unit, check
+    // the property a css value must suit, fallback the documented default (none shows Auto).
     const number = (unit, step, min = 0) => ({
         control: 'number', unit, step, min,
         valid: value => new RegExp('^\\d+(?:\\.\\d+)?' + unit + '$').test(value) && parseFloat(value) >= min,
@@ -788,6 +789,10 @@
         return channels;
     }
     const hex = ({ r, g, b }) => '#' + [r, g, b].map(channel => channel.toString(16).padStart(2, '0')).join('');
+
+    // =====================================================================
+    // Storage
+    // =====================================================================
     const readPath = (object, path) => path.split('.').reduce((value, part) => value?.[part], object);
     const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
     function writePath(object, path, value) {
@@ -855,20 +860,20 @@
             localStorage.setItem(PREFERENCES_CACHE + key, JSON.stringify(saved));
         } catch { /* Private modes may refuse storage: the server's answer still applies. */ }
     };
-    const forgetCachedPreferences = key => {
-        try {
-            localStorage.removeItem(PREFERENCES_CACHE + key);
-        } catch { /* The server copy is still removed when local storage is unavailable. */ }
-    };
-    // External - A file the theme did not add came from the server's Custom JavaScript or CSS, which
-    // decides for every account: the settings leave it alone. A pasted script has no element, only its
-    // running instance, with options the settings did not write (a script still loading when they
-    // stopped runs anyway); a stylesheet is its import (any query) or its pasted rule.
+
+    // =====================================================================
+    // Session
+    // =====================================================================
+    // Managed - Marks the options the settings write, which a script of theirs outlives them with when
+    // it was still loading as they stopped.
     const MANAGED = Symbol.for('lumaaGlaass.managed');
+    // External - A file from the server's Custom JavaScript or CSS decides for every account: the
+    // settings leave it alone. A pasted script has no element, only its instance and unmarked options.
     function externalAsset(asset) {
         const node = document.getElementById(asset.id);
         if (node && !node.hasAttribute('data-lg-managed')) return true;
         if (asset.key) return !node && Boolean(window[asset.key]) && !window[asset.global]?.[MANAGED];
+        // A stylesheet is its import (any query) or its pasted rule.
         for (const sheet of document.styleSheets) {
             if (sheet.ownerNode instanceof Element && sheet.ownerNode.hasAttribute('data-lg-managed')) continue;
             let rules;
@@ -886,6 +891,10 @@
     // preferencesRun drops answers for an earlier session or older than a save.
     let activePreferences = null, preferencesSession = '', preferencesRun = 0, preferencesState = 'idle';
     let preferencesRetryAt = 0;
+    // Ready - Once per session, when the account's settings are known and their files have settled: the
+    // main theme holds the page until then. A later save applies in place, on the shown page.
+    let preferencesKnown = false, preferencesReady = false;
+    let preferencesPage = null;
     const assetStates = new Map();
     // Assets - One load at a time per file: a change made while one loads waits for it, so an older
     // script can never run after a newer one. A failed load is not retried until the choice changes.
@@ -932,20 +941,9 @@
         state.loading = true;
         document.head.append(node);
     }
-    // Ready - Once per session, when the account's settings are known and their files have settled: the
-    // main theme holds the page until then. A later save applies in place, on the shown page.
-    let preferencesKnown = false, preferencesReady = false;
     function applyCore() {
         preferencesReady ||= preferencesKnown && ![...assetStates.values()].some(state => state.loading);
-        host.applyCore(activePreferences ? {
-            headerButtons: activePreferences.headerButtons,
-            homeCarousel: activePreferences.homeCarousel,
-            homeCarouselShape: activePreferences.homeCarouselShape,
-            homeCarouselIndicators: activePreferences.homeCarouselIndicators,
-            homeCarouselProgress: activePreferences.homeCarouselProgress,
-            homeLibraryNamesOnly: activePreferences.homeLibraryNamesOnly,
-            collectionFilter: activePreferences.collectionFilter
-        } : null, preferencesReady);
+        host.applyCore(activePreferences, preferencesReady);
     }
     // Apply - Main-theme preferences change in place; files load or stop;
     // theme variables apply unless the open page previews its own.
@@ -983,15 +981,19 @@
             preferencesRetryAt = Date.now() + 30000;
         });
     }
-    // Own save - The page's save for the signed-in user applies at once; a load already in flight
-    // carries the older values and is dropped.
+    // Own save - The page's save or delete for the signed-in user applies at once; a load already in
+    // flight carries the older values and is dropped.
     function adoptPreferences(key, saved) {
+        cachePreferences(key, saved);
         if (key !== preferencesSession) return;
         preferencesRun++;
         preferencesState = 'loaded';
-        cachePreferences(key, saved);
         applyPreferences(saved);
     }
+
+    // =====================================================================
+    // Settings page
+    // =====================================================================
     // Menu - The entry follows Controls in Jellyfin's settings menu, or ends the user section where
     // Controls is not offered (mobile, nothing to control). It keeps the user being edited (?userId=).
     function syncPreferencesLink() {
@@ -1020,7 +1022,6 @@
     }
     // Page - Jellyfin has no route for it and shows its "page not found" view there: while the route
     // lasts, the theme hides that view's content, adds the form after it and names the page.
-    let preferencesPage = null;
     function syncPreferencesPage(api, key) {
         const page = key && route() === PREFERENCES_ROUTE ? document.getElementById('fallbackPage') : null;
         const userId = page ? params().get('userId') || api.getCurrentUserId() : '';
@@ -1223,7 +1224,7 @@
             syncPreferenceControls(state);
             updateProfileStatus(state);
         });
-        // Theme - Every edit previews at once; Save keeps it, leaving the page restores the saved values.
+        // Theme - Every edit previews at once; leaving the page without saving restores the saved values.
         form.addEventListener('input', event => {
             const entry = state.theme.get(event.target.dataset?.lgVariable);
             if (entry) {
@@ -1277,6 +1278,10 @@
         syncPreferenceControls(state);
         updateProfileStatus(state);
     }
+
+    // =====================================================================
+    // Profiles
+    // =====================================================================
     function profileMatchesForm(state, profileSettings) {
         for (const [path, { field, control }] of state.controls) {
             const expected = readPath(profileSettings, path);
@@ -1336,9 +1341,11 @@
         }
     }
     function decodeProfile(payload) {
-        if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
-            payload.format !== PROFILE_FORMAT || payload.version !== PROFILE_VERSION ||
-            !payload.settings || typeof payload.settings !== 'object' || Array.isArray(payload.settings)) return null;
+        const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+        if (!isObject(payload) || payload.format !== PROFILE_FORMAT || payload.version !== PROFILE_VERSION ||
+            !isObject(payload.settings)) {
+            return null;
+        }
 
         const settings = {}, raw = payload.settings;
         let accepted = 0, skipped = false;
@@ -1350,23 +1357,15 @@
                 accepted++;
             } else skipped = true;
         }
-        if (raw.theme !== undefined) {
-            if (!raw.theme || typeof raw.theme !== 'object' || Array.isArray(raw.theme)) skipped = true;
-            else for (const [name, value] of Object.entries(raw.theme)) {
-                const variable = THEME_VARIABLES_BY_NAME.get(name);
-                if (!variable) {
-                    skipped = true;
-                    continue;
-                }
-                if (value === '') {
-                    settings.theme ||= {};
-                    settings.theme[name] = '';
-                    accepted++;
-                } else if (typeof value === 'string' && variable.type.valid(value.trim(), variable)) {
-                    settings.theme ||= {};
-                    settings.theme[name] = value.trim();
-                    accepted++;
-                } else skipped = true;
+        if (raw.theme !== undefined && !isObject(raw.theme)) skipped = true;
+        for (const [name, value] of Object.entries(isObject(raw.theme) ? raw.theme : {})) {
+            const variable = THEME_VARIABLES_BY_NAME.get(name), text = typeof value === 'string' ? value.trim() : null;
+            if (variable && (value === '' || (text !== null && variable.type.valid(text, variable)))) {
+                settings.theme ||= {};
+                settings.theme[name] = text;
+                accepted++;
+            } else {
+                skipped = true;
             }
         }
 
@@ -1375,8 +1374,7 @@
             const [path, value] = pending.pop();
             if (PROFILE_FIELD_PATHS.has(path)) continue;
             if (path === 'theme') continue;
-            if ((path === '' || PROFILE_FIELD_PREFIXES.has(path)) && value &&
-                typeof value === 'object' && !Array.isArray(value)) {
+            if ((path === '' || PROFILE_FIELD_PREFIXES.has(path)) && isObject(value)) {
                 for (const [key, child] of Object.entries(value)) pending.push([path ? path + '.' + key : key, child]);
             } else if (path) skipped = true;
         }
@@ -1510,8 +1508,6 @@
                 signal: controller.signal
             });
             if (!response.ok) throw new Error('request-failed');
-            const finalUrl = new URL(response.url || url.href, url.href);
-            if (!['http:', 'https:'].includes(finalUrl.protocol)) throw new Error('invalid-redirect');
             const payload = JSON.parse(await readProfileResponse(response));
             loadImportedProfile(state, payload);
         } catch (error) {
@@ -1560,6 +1556,10 @@
             setText(state.profileStatus, translate('SettingsProfileExportError'));
         }
     }
+
+    // =====================================================================
+    // Theme form
+    // =====================================================================
     // Theme - The variables section: recipes, then one table of the documentation per section. Each
     // row names its variable, says what it does and holds its control and a reset to the theme's value.
     function themeBlocks(state) {
@@ -1705,6 +1705,10 @@
             if (entry.variable.type.control === 'color' && !entry.set) setThemeEntry(entry, '');
         }
     }
+
+    // =====================================================================
+    // Save and delete
+    // =====================================================================
     // Controls - A file the server loads locks its fields, with a note explaining why.
     function syncPreferenceControls(state) {
         const locked = new Map();
@@ -1722,7 +1726,6 @@
         setText(state.status, translate('SettingsDefaultsRestored'));
     }
     // Secondary action - Reset after a successful load, or retry only when loading failed.
-    // The secondary action never competes with the primary Save action.
     function setSecondaryAction(state, action) {
         state.secondary.dataset.lgAction = action;
         setText(state.secondary, translate(action === 'retry' ? 'SettingsRetry' : 'SettingsResetDefaults'));
@@ -1808,21 +1811,14 @@
         setText(button, translate(busy ? 'SettingsDeleting' : label));
         if (!busy) syncPreferenceControls(state);
     }
-    // Deleted - The page's account has no entry left: its own session forgets the cached copy and
-    // applies its starting settings, and the open page shows them. Returns whether it is the viewer's.
+    // Deleted - The page's account has no entry left: its own session and the open page return to its
+    // starting settings. Returns whether it is the viewer's.
     function showDeleted(state, api, dto) {
         state.dto = dto;
         state.hasSavedSettings = false;
         state.profileDelete.hidden = true;
         const own = sameId(state.userId, api.getCurrentUserId());
-        if (own) {
-            forgetCachedPreferences(state.key);
-            if (state.key === preferencesSession) {
-                preferencesRun++;
-                preferencesState = 'loaded';
-                applyPreferences(null);
-            }
-        }
+        if (own) adoptPreferences(state.key, null);
         if (preferencesPage === state) {
             fillPreferences(state, normalizePreferences(null));
             previewTheme(state);
@@ -1888,6 +1884,10 @@
             node.remove();
         }
     }
+
+    // =====================================================================
+    // Scheduler
+    // =====================================================================
     function sync() {
         const api = host.api();
         const key = host.sessionKey(api);
@@ -1903,7 +1903,7 @@
             sync();
         });
     };
-    // Playback - The player's many changes concern no setting, as in media-actions.js: they are skipped.
+    // Playback - The player's many changes concern no setting: they are skipped, as in media-actions.js.
     const inPlayer = record => record.target instanceof Element && record.target.closest('#videoOsdPage,.videoPlayerContainer');
     const observer = new MutationObserver(records => {
         if (!records.every(inPlayer)) schedule();
@@ -1911,6 +1911,10 @@
     observer.observe(document.documentElement, { childList: true, subtree: true });
     listen(window, 'hashchange', schedule);
     ensureStyle();
+
+    // =====================================================================
+    // Lifecycle
+    // =====================================================================
     window[KEY] = {
         stop() {
             stopped = true;
