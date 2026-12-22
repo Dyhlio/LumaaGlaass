@@ -830,10 +830,12 @@
         }
         return { dto: { ...dto, CustomPrefs: customPrefs }, existed };
     }
+    // Cache - undefined until this browser has seen the account's settings, null when it saved none.
     const cachedPreferences = key => {
         try {
-            return JSON.parse(localStorage.getItem(PREFERENCES_CACHE + key) || 'null');
-        } catch { return null; }
+            const saved = localStorage.getItem(PREFERENCES_CACHE + key);
+            return saved === null ? undefined : JSON.parse(saved);
+        } catch { return undefined; }
     };
     const cachePreferences = (key, saved) => {
         try {
@@ -926,7 +928,7 @@
             homeCarouselProgress: activePreferences.homeCarouselProgress,
             homeLibraryNamesOnly: activePreferences.homeLibraryNamesOnly,
             collectionFilter: activePreferences.collectionFilter
-        } : null);
+        } : null, saved !== undefined);
         Object.keys(PREFERENCE_ASSETS).forEach(syncAsset);
     }
     // Session - A new account applies its cached settings at once, then the server's.

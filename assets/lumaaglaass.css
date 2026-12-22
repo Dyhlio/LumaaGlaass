@@ -388,7 +388,7 @@ html.lg-is-playback-page header.MuiAppBar-root {
 
 /* Navigation - Scrolled capsule from first paint; MUI elevation must not change it. */
 html[data-theme="dark"] header.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root:first-of-type,
-html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child):has(> .MuiIconButton-root),
+html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiBox-root:not(.MuiBox-root + *):has(> .MuiIconButton-root),
 html[data-lg-header-buttons="menu"] header.MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiStack-root:first-child + .MuiBox-root > .MuiIconButton-root)::before,
 .lg-collection-filter-group {
     border-radius: var(--lg-radius-pill);
@@ -2785,9 +2785,14 @@ html[data-theme="dark"] body .emby-scrollbuttons .emby-scrollbuttons-button:is(:
     font-weight: 600;
 }
 
-/* Navigation - Button layouts (headerButtons): the icons' Box, then the user button's, share one capsule.
-   Without a menu to join (drawer, back button), "menu" looks like "group". */
-html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiBox-root:not(:last-child) > .MuiIconButton-root) {
+/* Navigation - The bar waits for the account's settings, 2 s at most (script). */
+html[data-lg-header-pending] header.MuiAppBar-root > .MuiToolbar-root:first-child {
+    opacity: 0;
+}
+
+/* Navigation - Button layouts (headerButtons): the icons' Box and the user button's share one
+   capsule. Without a menu to join (drawer, back button), "menu" looks like "group". */
+html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiBox-root:not(.MuiBox-root + *) > .MuiIconButton-root) {
     --lg-header-button-size: calc(var(--lg-size-action) - 8px);
 
     /* Buttons - The capsule is their glass: only their hover and open states paint them. */
@@ -2804,31 +2809,27 @@ html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-chil
         padding-block: 0;
     }
 
-    /* Icons - The capsule keeps room for the user button, which sits over its end: 4px of padding
-       and a 1px edge around it. */
-    & > .MuiBox-root:not(:last-child) {
+    /* Icons - The capsule keeps room for the user button, which Jellyfin adds once the account loads. */
+    & > .MuiBox-root:not(.MuiBox-root + *) {
         flex-grow: 0;
         align-items: center;
         justify-self: end;
         gap: var(--lg-space-option);
-        margin-inline: auto calc(-5px - var(--lg-header-button-size));
+        margin-inline-start: auto;
         padding-inline-end: calc(4px + var(--lg-header-button-size) + var(--lg-space-option));
     }
 
-    /* User - Flex: on a text line, the avatar's baseline would lower the button. */
-    & > .MuiBox-root:last-child {
+    /* User - Drawn over the capsule's end, inside its 4px of padding and 1px edge. Flex: on a text
+       line, the avatar's baseline would lower the button. */
+    & > .MuiBox-root + .MuiBox-root {
         display: flex;
-        margin-inline-end: 5px;
-    }
-
-    & > .MuiStack-root:first-child + .MuiBox-root {
-        margin-inline: 0;
+        margin-inline: calc(-5px - var(--lg-header-button-size)) 5px;
     }
 }
 
 /* Navigation - One capsule for the menu and the buttons, painted behind the three native blocks. */
 html[data-lg-header-buttons="menu"] header.MuiAppBar-root > .MuiToolbar-root:first-child:has(> .MuiStack-root:first-child + .MuiBox-root > .MuiIconButton-root) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto calc(var(--lg-header-button-size) + 5px) minmax(0, 1fr);
     align-content: center;
     column-gap: 0;
 
@@ -2849,7 +2850,7 @@ html[data-lg-header-buttons="menu"] header.MuiAppBar-root > .MuiToolbar-root:fir
     }
 
     & > .MuiStack-root,
-    & > .MuiBox-root:not(:last-child) {
+    & > .MuiBox-root:not(.MuiBox-root + *) {
         padding: 5px;
         border: 0;
         box-shadow: none;
@@ -2858,18 +2859,19 @@ html[data-lg-header-buttons="menu"] header.MuiAppBar-root > .MuiToolbar-root:fir
         backdrop-filter: none !important;
     }
 
-    & > .MuiBox-root:not(:last-child) {
+    & > .MuiBox-root:not(.MuiBox-root + *) {
         padding-inline-end: var(--lg-space-option);
     }
 
-    & > .MuiBox-root:last-child {
+    & > .MuiBox-root + .MuiBox-root {
         grid-column: 4;
+        margin-inline-start: 0;
     }
 
-    /* First frame - The whole capsule waits for the libraries, like the menu alone. */
+    /* First frame - The whole capsule waits for the libraries, 2 s at most: they widen it. */
     &:has(> .MuiStack-root > :only-child) {
         opacity: 0;
-        animation: lg-menu-reveal 0s 1s forwards;
+        animation: lg-menu-reveal 0s 2s forwards;
     }
 }
 
@@ -6294,7 +6296,7 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
     }
 
     /* Navigation - Buttons in a capsule: a second blur would paint its glass again. */
-    html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child):has(> .MuiIconButton-root) {
+    html[data-lg-header-buttons] header.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiBox-root:not(.MuiBox-root + *):has(> .MuiIconButton-root) {
         & .MuiIconButton-root,
         & + .MuiBox-root .MuiIconButton-root {
             -webkit-backdrop-filter: none !important;

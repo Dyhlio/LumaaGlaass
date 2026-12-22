@@ -9,7 +9,8 @@
     // Options - window.LumaaGlaassOptions = { preferences, headerButtons (HEADER_BUTTONS), homeCarousel,
     // homeCarouselShape (SHAPES), homeCarouselIndicators (INDICATORS), homeCarouselProgress,
     // homeLibraryNamesOnly, collectionFilter }.
-    // Docs: customization.md#navigation-bar, #home-carousel, #home-library-titles, #collection-filter, #settings-page.
+    // Docs: customization.md#settings-page, #navigation-bar, #home-carousel, #home-library-titles,
+    // #collection-filter.
     const defaults = {
         preferences: false, headerButtons: 'separate', homeCarousel: true, homeCarouselShape: 'card',
         homeCarouselIndicators: 'dots', homeCarouselProgress: true, homeLibraryNamesOnly: false, collectionFilter: true
@@ -46,9 +47,9 @@
     })();
     const ASSETS = ASSET_SOURCE.root;
     const assetUrl = path => ASSETS + path + ASSET_SOURCE.suffix;
-    // Settings - Used by the optional preferences extension. It changes only the main-theme options that
-    // belong to the main theme; all extension-specific choices stay in that extension.
-    function applyCoreSettings(values) {
+    // Settings - The preferences extension changes the main theme's own options here, and keeps the others.
+    // known is false for starting values, while the server is asked for the account's.
+    function applyCoreSettings(values, known = true) {
         const next = values ? Object.freeze({
             headerButtons: choice(values.headerButtons, loaderSettings.headerButtons, HEADER_BUTTONS),
             homeCarousel: flag(values.homeCarousel, loaderSettings.homeCarousel),
@@ -60,6 +61,7 @@
         }) : loaderSettings;
         if (next.homeCarousel !== settings.homeCarousel) clearHome();
         settings = next;
+        if (values && known) headerPending = false;
         syncHeroLook();
         syncHeroProgress();
         schedule();
@@ -1308,8 +1310,17 @@
         root.style.setProperty('--lg-scrollbar-width', `${scrollbar}px`);
         return true;
     }
-    // Buttons - How the bar's icon buttons are grouped is only painted: React owns the row, so nothing moves.
+    // Pending - Jellyfin draws the bar before the preferences extension brings the account's choices:
+    // the bar waits for them, 2 s at most, instead of changing layout under the eye.
+    let headerPending = preferencesEnabled;
+    function releaseHeader() {
+        headerPending = false;
+        schedule();
+    }
+    const headerPendingTimer = headerPending ? setTimeout(releaseHeader, 2000) : 0;
+    // Buttons - The stylesheet paints the layout: React owns the row, so no node moves.
     function syncHeaderButtons(on) {
+        document.documentElement.toggleAttribute('data-lg-header-pending', on && headerPending);
         const layout = on ? settings.headerButtons : 'separate', root = document.documentElement;
         if (layout === 'separate') root.removeAttribute('data-lg-header-buttons');
         else setAttribute(root, 'data-lg-header-buttons', layout);
@@ -2540,6 +2551,7 @@
             clearLastBackdrop();
             clearHome();
             clearHomeLibraryTitles();
+            clearTimeout(headerPendingTimer);
             syncHeaderButtons(false);
             clearHeaderInset();
             syncPlaybackPage(false);
@@ -2570,6 +2582,7 @@
         script.setAttribute('data-lg-managed', '');
         script.onerror = () => {
             script.remove();
+            releaseHeader();
             console.error('LumaaGlaass could not load the preferences extension.');
         };
         document.head.append(script);
