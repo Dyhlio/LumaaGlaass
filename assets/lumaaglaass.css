@@ -4940,6 +4940,7 @@ body #itemDetailPage.itemDetailPage:is(.lg-collection-page,[data-lg-detail-poste
         justify-content: flex-start !important;
         gap: var(--lg-space-button-group);
         margin: 0 !important;
+        padding: 0 !important;
     }
 
     & .mainDetailButtons .detailButton {
@@ -5019,9 +5020,7 @@ body #itemDetailPage.itemDetailPage.lg-collection-page {
     }
 
     & .detailImageContainer .card {
-        position: relative !important;
-        top: auto !important;
-        left: auto !important;
+        position: static !important;
         width: 100% !important;
         max-width: 440px !important;
         margin: 0 !important;
@@ -5456,7 +5455,6 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
 
     & .detailRibbon > .mainDetailButtons {
         flex: 0 0 auto !important;
-        padding: 0 !important;
     }
 
     & .detailPagePrimaryContent,
