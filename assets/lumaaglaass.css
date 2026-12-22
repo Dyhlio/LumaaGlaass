@@ -2975,9 +2975,9 @@ html.lg-has-legacy-header body .absolutePageTabContent {
     }
 }
 
-@media (max-height: 26em) and (orientation: landscape) {
-    /* Home - The home tabs rise into the header row (lg-has-home-page, script); the
-       selector outweighs the floating header's margin reset. */
+@media (max-height: 26em) and (max-width: 1000px) and (orientation: landscape) {
+    /* Home - The home tabs rise from the second row, which wider headers do not have, into the first
+       (lg-has-home-page, script); the selector outweighs the floating header's margin reset. */
     html.lg-has-home-page body .skinHeader:not(.osdHeader) .headerTabs.sectionTabs {
         margin-top: -4.9em !important;
     }
