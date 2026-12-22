@@ -649,6 +649,12 @@
         }
         return null;
     }
+    // Variables - Written on the element that paints them ('' removes them): from <html>, every node
+    // would inherit them, and each slide would restyle the whole page.
+    function setBackdrop(name, art) {
+        const style = document.querySelector('.backgroundContainer')?.style;
+        if (style && style.getPropertyValue(name) !== art) style.setProperty(name, art);
+    }
     function rememberBackdrop(art, key, page) {
         if (stopped || !key) return;
         const match = /^url\(["']?(.*?)["']?\)$/.exec(art || '');
@@ -679,12 +685,11 @@
         lastBackdropKey = '';
         cancelBackdropRequest();
         document.documentElement.classList.toggle('lg-has-last-backdrop', false);
-        document.documentElement.style.removeProperty('--lg-last-backdrop');
+        setBackdrop('--lg-backdrop', '');
     }
     // Backdrops - Reuse the session's last backdrop on pages without their own (search, settings).
     // key is empty while the theme is inactive or nobody is signed in.
     function syncLastBackdrop(key) {
-        const root = document.documentElement;
         if (!key || (lastBackdropKey && key !== lastBackdropKey)) {
             clearLastBackdrop();
             return;
@@ -698,12 +703,8 @@
         // Loading routes may have no page: keep this boolean, or the class toggle below would loop.
         const eligible = currentRoute === '#/search' || Boolean(page && !excluded && !hasOwnBackdrop);
         const active = eligible && !!lastBackdrop && key === lastBackdropKey;
-        root.classList.toggle('lg-has-last-backdrop', active);
-        if (!active) {
-            root.style.removeProperty('--lg-last-backdrop');
-        } else if (root.style.getPropertyValue('--lg-last-backdrop') !== lastBackdrop) {
-            root.style.setProperty('--lg-last-backdrop', lastBackdrop);
-        }
+        document.documentElement.classList.toggle('lg-has-last-backdrop', active);
+        if (active) setBackdrop('--lg-backdrop', lastBackdrop);
     }
     const shuffle = list => {
         for (let i = list.length - 1; i > 0; i--) {
@@ -791,7 +792,8 @@
         heroParts = null;
         clearTimeout(clock);
         document.documentElement.classList.toggle('lg-has-home-backdrop', false);
-        document.documentElement.style.removeProperty('--lg-backdrop');
+        // Off home, search and settings keep the session's last backdrop in the same variable.
+        if (!document.documentElement.classList.contains('lg-has-last-backdrop')) setBackdrop('--lg-backdrop', '');
         hovered = touching = false;
     }
     // Reset - Drops in-flight loads and Play requests: the next mount loads again.
@@ -940,9 +942,8 @@
     }
     // Home backdrop - --lg-backdrop and the class that shows it, for the banner and the still backdrop.
     function showHomeBackdrop(art) {
-        const root = document.documentElement;
-        if (root.style.getPropertyValue('--lg-backdrop') !== art) root.style.setProperty('--lg-backdrop', art);
-        root.classList.toggle('lg-has-home-backdrop', true);
+        setBackdrop('--lg-backdrop', art);
+        document.documentElement.classList.toggle('lg-has-home-backdrop', true);
     }
     // Still backdrop - Show the first of four candidates whose image loads; no retries.
     async function mountHomeBackdrop(page, key) {
@@ -1376,7 +1377,7 @@
         document.documentElement.classList.toggle('lg-has-library-card', false);
         document.documentElement.classList.toggle('lg-has-alpha-picker', false);
         document.documentElement.classList.toggle('lg-has-page-card-backdrop', false);
-        document.documentElement.style.removeProperty('--lg-page-card-backdrop');
+        setBackdrop('--lg-page-card-backdrop', '');
     }
     function syncPageCard(context) {
         if (!context) {
@@ -1404,7 +1405,7 @@
         // Jellyfin's letter picker shows on the library page: content reserves its width.
         root.classList.toggle('lg-has-alpha-picker', kind === 'library' && Boolean(page.querySelector('.alphaPicker-fixed-right')));
         rememberBackdrop(art, key, page);
-        if (root.style.getPropertyValue('--lg-page-card-backdrop') !== art) root.style.setProperty('--lg-page-card-backdrop', art);
+        setBackdrop('--lg-page-card-backdrop', art);
         root.classList.toggle('lg-has-page-card-backdrop', true);
         if (!scene.loading && scene.art === 'none' && Date.now() >= scene.retry && typeof api.getItems === 'function') {
             void loadPageCardBackdrop(scene, api);

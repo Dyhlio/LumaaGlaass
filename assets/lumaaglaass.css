@@ -2529,8 +2529,8 @@ body {
     filter: none;
 }
 
-/* Background - Pages without a backdrop of their own (search, settings) reuse the session's last
-   one while the script sets lg-has-last-backdrop. */
+/* Backdrops - For a cached script older than this stylesheet, which names the session's last backdrop
+   apart, on <html>. */
 html.lg-has-last-backdrop {
     --lg-backdrop: var(--lg-last-backdrop);
 }
