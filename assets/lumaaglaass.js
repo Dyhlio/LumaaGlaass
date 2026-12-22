@@ -841,6 +841,7 @@
         heroEmpty = false;
         identity = key;
     }
+    const homePage = () => [...document.querySelectorAll('.homePage')].find(visible);
     const homeSections = page => page && [...page.querySelectorAll('.homeSectionsContainer')].find(visible);
     // Recent titles - A home row links to tab=1 of one library. Its matching navigation link provides
     // the library label already chosen by Jellyfin, so simplification never needs translated title text.
@@ -855,11 +856,12 @@
         });
     }
     function syncHomeLibraryTitles(on) {
-        if (!on || !settings.homeLibraryNamesOnly || !home()) {
+        if (!on || !settings.homeLibraryNamesOnly) {
             clearHomeLibraryTitles();
             return;
         }
-        const page = [...document.querySelectorAll('.homePage')].find(visible);
+        // By the page shown, not the route: on the way out, home stays on screen for a moment.
+        const page = homePage();
         if (!page) return;
         const labels = new Map();
         for (const link of document.querySelectorAll('.lnkMediaFolder[href]')) {
@@ -882,7 +884,7 @@
     // session's items or a load; none after an empty load (a later find then moves the rows once).
     function syncHero() {
         if (!settings.homeCarousel || !home() || !identity || (!items.length && heroEmpty)) return;
-        const sections = homeSections([...document.querySelectorAll('.homePage')].find(visible));
+        const sections = homeSections(homePage());
         if (!sections) return;
         if (!hero?.isConnected || hero.parentNode !== sections.parentNode) {
             removeHero();
@@ -910,7 +912,7 @@
             if (!visible(hero)) removeHero();
             return;
         }
-        const page = [...document.querySelectorAll('.homePage')].find(visible);
+        const page = homePage();
         const sections = homeSections(page);
         if (!sections) return;
         if (!settings.homeCarousel && items.length && homeScene?.page === page && homeScene.key === key) return;
