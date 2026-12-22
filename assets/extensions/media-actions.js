@@ -130,31 +130,14 @@
     };
     const route = () => location.hash.split('?')[0].replace(/\.html$/, '');
     const home = () => route() === '#/home';
-    const isNextUpLink = value => {
-        if (!value) return false;
-        try {
-            const hash = new URL(value, location.href).hash;
-            const separator = hash.indexOf('?');
-            const path = (separator < 0 ? hash : hash.slice(0, separator)).replace(/\.html$/, '').toLowerCase();
-            const query = new URLSearchParams(separator < 0 ? '' : hash.slice(separator + 1));
-            return path === '#/list' && query.get('type')?.toLowerCase() === 'nextup';
-        } catch { return false; }
-    };
-    // Next Up - Match the home shelf by its own link, not by episode type or playback progress.
-    const nextUp = card => {
-        if (route() === '#/list' && params().get('type')?.toLowerCase() === 'nextup') return true;
-        if (!home()) return false;
-        const section = card?.closest('.homeSectionsContainer .verticalSection');
-        const link = section?.querySelector('.sectionTitleContainer a[href]');
-        return isNextUpLink(link?.getAttribute('href'));
-    };
     const currentClient = () => {
         try {
             return window.ApiClient || window.ConnectionManager?.currentApiClient?.();
         } catch { return null; }
     };
     const params = () => new URLSearchParams(location.hash.split('?')[1] || '');
-    const sameId = (a, b) => !!a && !!b && String(a).replace(/-/g, '').toLowerCase() === String(b).replace(/-/g, '').toLowerCase();
+    const idKey = value => String(value || '').replace(/-/g, '').toLowerCase();
+    const sameId = (a, b) => !!a && !!b && idKey(a) === idKey(b);
     const visible = node => node && !node.closest('.hide,[hidden]') && node.getClientRects().length > 0;
     // Writes - Only real changes: the main theme's page observer and tooltip claim react to each write.
     const setText = (node, value) => {
@@ -279,6 +262,24 @@
         }
         return TYPE_GROUPS[card.dataset.type];
     }
+    const isNextUpLink = value => {
+        if (!value) return false;
+        try {
+            const hash = new URL(value, location.href).hash;
+            const separator = hash.indexOf('?');
+            const path = (separator < 0 ? hash : hash.slice(0, separator)).replace(/\.html$/, '').toLowerCase();
+            const query = new URLSearchParams(separator < 0 ? '' : hash.slice(separator + 1));
+            return path === '#/list' && query.get('type')?.toLowerCase() === 'nextup';
+        } catch { return false; }
+    };
+    // Next Up - Match the home shelf by its own link, not by episode type or playback progress.
+    const nextUp = card => {
+        if (isNextUpLink(location.href)) return true;
+        if (!home()) return false;
+        const section = card?.closest('.homeSectionsContainer .verticalSection');
+        const link = section?.querySelector('.sectionTitleContainer a[href]');
+        return isNextUpLink(link?.getAttribute('href'));
+    };
     function cornerButtonMode(card) {
         const group = cardGroup(card);
         return group ? settings.cornerButtons[group] : 'native';

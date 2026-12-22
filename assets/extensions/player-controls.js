@@ -114,7 +114,8 @@
             return window.ApiClient || window.ConnectionManager?.currentApiClient?.();
         } catch { return null; }
     };
-    const sameId = (a, b) => !!a && !!b && String(a).replace(/-/g, '').toLowerCase() === String(b).replace(/-/g, '').toLowerCase();
+    const idKey = value => String(value || '').replace(/-/g, '').toLowerCase();
+    const sameId = (a, b) => !!a && !!b && idKey(a) === idKey(b);
     // Writes - Only real changes: the main theme's page observer and tooltip claim react to each write.
     const setText = (node, value) => {
         if (node && node.textContent !== value) node.textContent = value;
