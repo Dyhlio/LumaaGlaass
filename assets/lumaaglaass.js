@@ -1138,7 +1138,7 @@
         setText(parts.status, parts.status.dataset.lgHeroStatus ? translate(parts.status.dataset.lgHeroStatus) : '');
     }
     // Slides - Each asks for its image once: the shown slide and the next, not the whole banner at once.
-    // A slide stays hidden until its image is whole (stylesheet).
+    // A slide stays hidden until its image is whole (stylesheet); a failed one is asked again next lap.
     const slideUrl = i => backdropUrl(client, items[i], slideWidth);
     function loadSlide(i) {
         const slide = heroParts.slides[i];
@@ -1148,7 +1148,10 @@
         if (loadedSlides.has(url)) return;
         slide.classList.toggle('lg-is-loading', true);
         void loadImage(url).loaded.then(image => {
-            if (!image) return;
+            if (!image) {
+                slide.style.backgroundImage = '';
+                return;
+            }
             loadedSlides.add(url);
             slide.classList.toggle('lg-is-loading', false);
         });
