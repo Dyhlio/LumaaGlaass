@@ -415,9 +415,6 @@ html[data-theme="dark"] header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar
 }
 
 html[data-theme="dark"] header.MuiAppBar-root .MuiIconButton-root .MuiAvatar-colorDefault {
-    box-sizing: border-box;
-    border: 0;
-    background: transparent;
     color: var(--lg-color-text);
 }
 
@@ -591,7 +588,6 @@ a[data-role="button"] {
 }
 
 .paper-icon-button-light:not(:disabled):not([aria-disabled="true"]):hover,
-.emby-tab-button:hover,
 .buttonActive,
 .button-link {
     color: var(--lg-color-text);
@@ -858,10 +854,6 @@ html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiBu
 .emby-select,
 #inputTextColor {
     border-radius: var(--lg-radius-small) !important;
-}
-
-.selectArrow {
-    margin-top: 1.05em;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1151,9 +1143,7 @@ html[data-theme="dark"] .MuiDrawer-paper .MuiListItemText-root .MuiTypography-ro
     font-size: large;
 }
 
-.navMenuOptionIcon,
-.listItemIcon {
-    color: var(--lg-color-text);
+.navMenuOptionIcon {
     border-radius: 50%;
     padding: 10px;
 }
@@ -1191,8 +1181,7 @@ html[data-theme="dark"] .MuiListItemButton-root {
 }
 
 .formDialogFooter-clear,
-.formDialogHeader-clear,
-.innerCardFooterClear {
+.formDialogHeader-clear {
     background-color: transparent !important;
 }
 
@@ -1280,8 +1269,7 @@ body .dialog.formDialog .dialogContentInner {
 /* Lists                                                                  */
 /* ---------------------------------------------------------------------- */
 
-/* RTL - [dir], as for the sidebar header: the same glass circle in both directions. */
-[dir] .listItemIcon {
+.listItemIcon {
     background: var(--lg-surface) !important;
     border-radius: 50% !important;
     padding: 10px !important;
@@ -1406,6 +1394,10 @@ body .dialog.formDialog .dialogContentInner {
     box-shadow: none;
 }
 
+.innerCardFooterClear {
+    background-color: transparent !important;
+}
+
 .countIndicator,
 .playedIndicator {
     padding: 4px;
@@ -1430,12 +1422,6 @@ body .dialog.formDialog .dialogContentInner {
 
 .itemProgressBar {
     background: rgba(0, 0, 0, 0.25);
-}
-
-#indexPage .innerCardFooterClear,
-.libraryPage .innerCardFooterClear,
-#itemDetailPage .innerCardFooterClear {
-    box-shadow: none;
 }
 
 #indexPage .itemProgressBarForeground,
@@ -2345,7 +2331,6 @@ html[data-theme="dark"] .settingsContainer .MuiFormHelperText-root.MuiFormHelper
 }
 
 .appfooter {
-    background: var(--lg-surface);
     margin: 24px;
     border-radius: var(--lg-radius-panel);
 }
@@ -4496,10 +4481,6 @@ html.lg-has-alpha-picker body .lg-library-page > .lg-library-section {
     margin-inline-end: calc(var(--lg-space-gutter) + var(--lg-library-alpha-reserve));
 }
 
-body .lg-library-section .lg-library-image {
-    max-height: none;
-}
-
 /* Libraries - The AppBar while a library page card is shown, nested under that condition (the
    counter type is shared with collections). */
 html.lg-has-library-card header.MuiAppBar-root {
@@ -5515,8 +5496,6 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
 
     & .trackSelectionFieldContainer {
         min-width: 0 !important;
-        max-width: 100% !important;
-        margin: 0 !important;
     }
 
     & .detailSection > :is(.verticalSection,.recordingFields,.collectionItems) {
@@ -5615,16 +5594,12 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
     /* Selects - Without customizable selects the track field draws its own arrow, its text at the
        size of the label drawn over customizable ones; with them the shared dropdown applies. */
     @supports not (appearance: base-select) {
-        & .trackSelections .detailTrackSelect {
-            appearance: auto !important;
+        & .trackSelections .detailTrackSelect:not(:disabled) {
+            appearance: none !important;
 
-            &:not(:disabled) {
-                appearance: none !important;
-
-                /* Phones - They keep 16px, under which iOS zooms into a focused field. */
-                @media not all and (max-width: 640px) {
-                    font-size: 14px !important;
-                }
+            /* Phones - They keep 16px, under which iOS zooms into a focused field. */
+            @media not all and (max-width: 640px) {
+                font-size: 14px !important;
             }
         }
     }
@@ -6501,9 +6476,8 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
             font-weight: inherit !important;
         }
 
-        .readOnlyContent &:where(.listItem):is(:hover,:focus-visible,:focus-within) {
+        .readOnlyContent &:where(.listItem):focus-within {
             background: var(--lg-state-hover) !important;
-            color: var(--lg-color-text) !important;
         }
 
         html &:where(.listItem):is([data-id],[data-type]):is(:hover,:focus-within) {
@@ -6613,13 +6587,8 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
         }
     }
 
-    /* Headings - A section title link lights its chevron on hover and keyboard focus; its text
-       color stays a plain declaration, under Jellyfin's color: inherit !important. */
+    /* Headings - A section title link lights its chevron on hover and keyboard focus. */
     .sectionTitleTextButton {
-        &:not(:disabled):hover {
-            color: var(--lg-color-text);
-        }
-
         html[data-theme="dark"] body &:is(:hover,:focus-visible) > :is(.material-icons:is(.chevron_left,.chevron_right),:where(svg:is([data-testid="ChevronLeftIcon"],[data-testid="ChevronRightIcon"]))) {
             background-color: var(--lg-state-hover) !important;
         }
