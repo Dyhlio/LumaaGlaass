@@ -2297,7 +2297,7 @@
     // =====================================================================
     // Scheduler
     // =====================================================================
-    let scheduled = 0;
+    let scheduled = 0, mountTimer = 0, passHash = '';
     // Stylesheet pending - Jellyfin adds Custom CSS after this script starts (after its branding
     // request): the app, not its splash, waits up to 2 s for the theme's styles.
     let styleGate = null, styleGateTimer = 0;
@@ -2320,16 +2320,16 @@
     let layoutNodes = [];
     const layoutObserver = new ResizeObserver(() => {
         if (stopped) return;
-        placeLibraryControlsIf(syncHeaderInset(enabled()), false);
+        placeMovedControls(syncHeaderInset(enabled()));
     });
-    // Controls - Placed before the frame paints when the header gap moved the card or a card first shows
-    // (not from the layout observer: it watches the row this resizes); other changes wait one frame.
-    function placeLibraryControlsIf(moved, first) {
+    // Controls - The layout observer places them before the frame paints only when the header gap moved
+    // their card: it watches the row this resizes, so other changes wait one frame.
+    function placeMovedControls(moved) {
         const toolbar = libraryToolbar();
         const card = document.querySelector('.lg-library-page .lg-library-section .lg-library-title');
         const placed = toolbar?.classList.contains('lg-is-in-card') &&
             toolbar.classList.contains('lg-is-compact') === compactLibrary.matches;
-        if (card && toolbar && (placed ? moved : first)) {
+        if (card && placed && moved) {
             placeLibraryControls();
         } else {
             syncLibraryControls();
@@ -2345,17 +2345,20 @@
         nodes.forEach(node => layoutObserver.observe(node));
         layoutNodes = nodes;
     }
-    // Schedule - Cheap syncs run at once (a page's first frame is final), home mounting at most once per
+    // Pass - Cheap syncs run together (a page's first frame is final), home mounting at most once per
     // 150 ms; state, session and page are read before any write, which would force a style recalc.
-    const schedule = () => {
+    const runPass = () => {
+        cancelAnimationFrame(scheduled);
+        scheduled = 0;
         if (stopped) return;
+        passHash = location.hash;
         const on = enabled(), api = on ? currentClient() : null, key = on ? sessionKey(api) : '';
         const context = key ? pageCardContext() : null;
         if (on && styleGate) openStyleGate();
         tooltipController.sync(on);
         pruneOwnedAttributes();
         observeLayout(on);
-        const moved = syncHeaderInset(on);
+        syncHeaderInset(on);
         syncPageMarks(on);
         syncPlaybackPage(on);
         syncPosterWidth(on);
@@ -2366,7 +2369,7 @@
         }
         syncLanguage();
         syncPageCard(context);
-        placeLibraryControlsIf(moved, true);
+        placeLibraryControls();
         syncPendingControls(on);
         if (on) syncPreferenceSelects();
         else clearPreferenceSelects();
@@ -2391,39 +2394,57 @@
             syncHero();
         }
         resumeClock();
-        if (scheduled) return;
-        scheduled = setTimeout(() => {
-            scheduled = 0;
+        if (mountTimer) return;
+        mountTimer = setTimeout(() => {
+            mountTimer = 0;
             void mount();
         }, 150);
+    };
+    // Schedule - Jellyfin changes the page many times per frame and every pass reads the layout: one
+    // pass, before the frame paints, covers them all. A hidden page gets it as it shows again.
+    const schedule = () => {
+        if (!scheduled) scheduled = requestAnimationFrame(runPass);
     };
     // Observer - One for the whole page. The banner, the tooltip popup (written on every hover) and the
     // settings form are ignored: their own writes would run the passes again, and mount the banner in a loop.
     const ownMutation = record => record.target instanceof Element &&
         (record.target.closest('#lg-hero,#lg-tooltip,#lg-preferences') !== null ||
         (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes].every(node => node === tooltipController.popup)));
+    // Playback - The player's clock and controls change many times a second: while it shows, what happens
+    // inside it runs no pass. Its own container still does, as it comes, goes or leaves the front.
+    const playing = () => document.documentElement.classList.contains('lg-is-playback-page');
+    const inPlayer = node => playing() && node instanceof Element &&
+        Boolean(node.parentElement?.closest('#videoOsdPage,.videoPlayerContainer'));
     const observer = new MutationObserver(records => {
-        if (!records.every(ownMutation)) schedule();
+        if (records.every(record => ownMutation(record) || inPlayer(record.target))) return;
+        if (location.hash === passHash) schedule();
+        else runPass();
     });
     observer.observe(document.documentElement, {
         childList: true, subtree: true, attributes: true,
         attributeFilter: ['class', 'hidden', 'data-id', 'data-type', 'disabled', 'lang', 'data-culture', 'data-theme']
     });
-    listen(window, 'hashchange', schedule);
-    listen(window, 'popstate', schedule);
+    // Route - A pass at once: the card that opened a page, still in the document, tells its item's type.
+    // Jellyfin's router fires no event (pushState): its first page change runs it (observer above).
+    listen(window, 'hashchange', runPass);
+    listen(window, 'popstate', runPass);
     listen(window, 'resize', () => {
         syncHeaderInset(enabled());
         syncLibraryControls();
     });
     // Pages - Jellyfin shows a legacy page, then names its item (viewbeforeshow) in a later microtask
-    // of the same task: a pass then marks the page before its first frame.
-    listen(document, 'viewbeforeshow', schedule, true);
-    listen(document, 'viewshow', schedule, true);
+    // of the same task: a pass at once marks the page before its first frame, even inside a frame callback.
+    listen(document, 'viewbeforeshow', runPass, true);
+    listen(document, 'viewshow', runPass, true);
     // Images - Posters and the library image change the layout when they load, without a mutation.
-    listen(document, 'load', schedule, true);
+    listen(document, 'load', event => {
+        if (!inPlayer(event.target)) schedule();
+    }, true);
     // Clock - Once a second for what nothing reports: the 30 s and 60 s retries, a paused carousel,
-    // layout changes the layout observer does not watch.
-    const poll = setInterval(schedule, 1000);
+    // layout changes the layout observer does not watch. The player shows none of them.
+    const poll = setInterval(() => {
+        if (!playing()) schedule();
+    }, 1000);
 
     // =====================================================================
     // Lifecycle
@@ -2454,7 +2475,8 @@
         stop() {
             stopped = true;
             openStyleGate();
-            clearTimeout(scheduled);
+            cancelAnimationFrame(scheduled);
+            clearTimeout(mountTimer);
             clearInterval(poll);
             observer.disconnect();
             layoutObserver.disconnect();
@@ -2483,7 +2505,7 @@
             delete window[KEY];
         }
     };
-    schedule();
+    runPass();
     if (preferencesEnabled && !document.getElementById('lg-preferences-script')) {
         const script = document.createElement('script');
         script.id = 'lg-preferences-script';
