@@ -315,7 +315,6 @@
         for (const [direction, className, key] of [[-1, '.lg-player-season-previous', 'PreviousSeason'],
             [1, '.lg-player-season-next', 'NextSeason']]) {
             const arrow = seasons.querySelector(className);
-            if (!arrow) continue;
             const target = select.options[select.selectedIndex + direction];
             setDisabled(arrow, busy || select.disabled || !target);
             const action = translate(key);
@@ -350,8 +349,7 @@
         if (busy || active || typeof HTMLDialogElement === 'undefined') return;
         const ctx = context();
         if (!ctx) return;
-        if (mode === 'episodes' && (!settings.episodes || ctx.item.Type !== 'Episode' || !ctx.item.SeriesId)) return;
-        if (mode === 'versions' && !settings.versions) return;
+        if (mode === 'episodes' && (ctx.item.Type !== 'Episode' || !ctx.item.SeriesId)) return;
         const api = currentClient();
         if (!api || api.serverId() !== ctx.item.ServerId) return;
         opener = trigger;
@@ -626,7 +624,7 @@
             controlClass: 'lg-player-season-select', shellClass: 'lg-player-season-select-shell', portal: dialog
         });
         const select = seasonPicker?.control || element('select', 'emby-select lg-player-season-select');
-        if (active?.dialog === dialog) active.seasonPicker = seasonPicker;
+        active.seasonPicker = seasonPicker;
         select.setAttribute('aria-label', translate('Season'));
         if (seasonPicker) seasonPicker.trigger.setAttribute('aria-label', translate('Season'));
         for (const season of entries) {
