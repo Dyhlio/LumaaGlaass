@@ -1621,7 +1621,7 @@ body .dialog.formDialog .dialogContentInner {
 
 /* Home - Favorites titles keep a small inset; home rows start on the gutter (Part 2 Home). */
 #favoritesTab .sectionTitle {
-    margin-left: .4em !important;
+    margin-inline-start: .4em !important;
 }
 
 .homeLibraryButton {
@@ -1870,7 +1870,7 @@ html body #itemDetailPage .btnPlay:has(.polyfinSpinner) {
 
 .layout-tv .detailPageSecondaryContainer.padded-left,
 .layout-desktop .detailPageSecondaryContainer.padded-left {
-    padding-left: max(env(safe-area-inset-left), 32.9%);
+    padding-inline-start: max(env(safe-area-inset-left), 32.9%);
 }
 
 #castCollapsible,
@@ -1892,7 +1892,7 @@ html body #itemDetailPage .btnPlay:has(.polyfinSpinner) {
 
     .detailRibbon,
     .detailPagePrimaryContent {
-        padding-left: 28.45vw !important;
+        padding-inline-start: 28.45vw !important;
     }
 }
 
@@ -1903,7 +1903,7 @@ html body #itemDetailPage .btnPlay:has(.polyfinSpinner) {
 
     .detailRibbon,
     .detailPagePrimaryContent {
-        padding-left: 23.45vw !important;
+        padding-inline-start: 23.45vw !important;
     }
 }
 
@@ -1915,7 +1915,7 @@ html body #itemDetailPage .btnPlay:has(.polyfinSpinner) {
 
 @media (min-width: 768px) and (max-width: 1024px) {
     .layout-mobile .detailRibbon {
-        padding-left: 12% !important;
+        padding-inline-start: 12% !important;
     }
 }
 
@@ -2369,7 +2369,7 @@ html[data-theme="dark"] .settingsContainer .MuiFormHelperText-root.MuiFormHelper
 }
 
 .nowPlayingBarInfoContainer {
-    margin-left: 8px;
+    margin-inline-start: 8px;
 }
 
 /* Player - The video page's own header (React) is always .skinHeader.osdHeader; the legacy
@@ -3896,11 +3896,11 @@ html body .cardImageContainer.defaultCardBackground {
 
 /* Layout - The outer container owns the gutters. */
 .homePage .homeSectionsContainer .padded-left {
-    padding-left: 0 !important;
+    padding-inline-start: 0 !important;
 }
 
 .homePage .homeSectionsContainer .padded-right {
-    padding-right: 0 !important;
+    padding-inline-end: 0 !important;
 }
 
 .homePage .homeSectionsContainer .emby-scroller {
@@ -5076,11 +5076,11 @@ body #itemDetailPage.itemDetailPage.lg-collection-page {
     }
 
     & .collectionItems .padded-left {
-        padding-left: 0 !important;
+        padding-inline-start: 0 !important;
     }
 
     & .collectionItems .padded-right {
-        padding-right: 0 !important;
+        padding-inline-end: 0 !important;
     }
 
     & .collectionItems .sectionTitle {
