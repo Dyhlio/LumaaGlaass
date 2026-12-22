@@ -18,10 +18,12 @@
     const host = root?.preferences;
     const selects = root?.selects;
     if (!host || !selects) return;
-    const assetUrl = typeof host.assetUrl === 'function' ? host.assetUrl : path => host.assets + path;
-
+    const { assetUrl, element, setAttribute, translate: nativeTranslate, language, params, route, sameId } = host;
     let stopped = false;
-    const { element, setAttribute, translate: nativeTranslate, language, params, route, sameId } = host;
+
+    // =====================================================================
+    // Shared helpers
+    // =====================================================================
     const listeners = [];
     const listen = (target, event, fn, options) => {
         target.addEventListener(event, fn, options);

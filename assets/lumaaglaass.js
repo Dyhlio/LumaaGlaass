@@ -20,45 +20,35 @@
     const choice = (value, fallback, allowed) => allowed.includes(value) ? value : fallback;
     const HEADER_BUTTONS = ['separate', 'group', 'menu'];
     const SHAPES = ['card', 'fade', 'full'], INDICATORS = ['dots', 'segments'];
-    const loaderSettings = Object.freeze({
-        headerButtons: choice(configured.headerButtons, defaults.headerButtons, HEADER_BUTTONS),
-        homeCarousel: flag(configured.homeCarousel, defaults.homeCarousel),
-        homeCarouselShape: choice(configured.homeCarouselShape, defaults.homeCarouselShape, SHAPES),
-        homeCarouselIndicators: choice(configured.homeCarouselIndicators, defaults.homeCarouselIndicators, INDICATORS),
-        homeCarouselProgress: flag(configured.homeCarouselProgress, defaults.homeCarouselProgress),
-        homeLibraryNamesOnly: flag(configured.homeLibraryNamesOnly, defaults.homeLibraryNamesOnly),
-        collectionFilter: flag(configured.collectionFilter, defaults.collectionFilter)
+    const readSettings = (values, fallback) => Object.freeze({
+        headerButtons: choice(values.headerButtons, fallback.headerButtons, HEADER_BUTTONS),
+        homeCarousel: flag(values.homeCarousel, fallback.homeCarousel),
+        homeCarouselShape: choice(values.homeCarouselShape, fallback.homeCarouselShape, SHAPES),
+        homeCarouselIndicators: choice(values.homeCarouselIndicators, fallback.homeCarouselIndicators, INDICATORS),
+        homeCarouselProgress: flag(values.homeCarouselProgress, fallback.homeCarouselProgress),
+        homeLibraryNamesOnly: flag(values.homeLibraryNamesOnly, fallback.homeLibraryNamesOnly),
+        collectionFilter: flag(values.collectionFilter, fallback.collectionFilter)
     });
+    const loaderSettings = readSettings(configured, defaults);
     const preferencesEnabled = flag(configured.preferences, defaults.preferences);
-    // Loader choices - The options the loader changes from their defaults: the settings page starts
-    // accounts that saved nothing from them rather than from its Recommended profile. A default the
-    // loader repeats (the README loader writes them all) is not a choice.
+    // Loader choices - The options the loader changes from their defaults: accounts that saved nothing
+    // start from them. A default it repeats (the README loader writes them all) is not a choice.
     const loaderChoices = Object.freeze(Object.fromEntries(
         Object.entries(loaderSettings).filter(([name, value]) => value !== defaults[name])));
     let settings = loaderSettings;
-    // Assets - Extensions load from this script's folder when it comes from the repository, so a pinned
-    // revision stays pinned. A query suffix also follows every extension, which makes a cache-busted
-    // main script and its dependent files update as one unit. A pasted copy uses the main branch.
+    // Assets - Extensions load from this script's folder with its query, so a pinned or cache-busted
+    // revision stays whole. A pasted copy uses the main branch.
     const ASSET_SOURCE = (() => {
         const source = document.currentScript?.src || '';
         const match = source.match(/^(.*\/assets\/)lumaaglaass\.js([?#].*)?$/);
         return match ? { root: match[1], suffix: match[2] || '' } :
             { root: 'https://cdn.jsdelivr.net/gh/Dyhlio/LumaaGlaass@main/assets/', suffix: '' };
     })();
-    const ASSETS = ASSET_SOURCE.root;
-    const assetUrl = path => ASSETS + path + ASSET_SOURCE.suffix;
-    // Settings - The preferences extension changes the main theme's own options here, and keeps the others.
-    // ready is false while the account's own values, or the files they load, are still on their way.
+    const assetUrl = path => ASSET_SOURCE.root + path + ASSET_SOURCE.suffix;
+    // Settings - The preferences extension changes the main theme's own options here. ready is false
+    // while the account's own values, or the files they load, are still on their way.
     function applyCoreSettings(values, ready = true) {
-        const next = values ? Object.freeze({
-            headerButtons: choice(values.headerButtons, loaderSettings.headerButtons, HEADER_BUTTONS),
-            homeCarousel: flag(values.homeCarousel, loaderSettings.homeCarousel),
-            homeCarouselShape: choice(values.homeCarouselShape, loaderSettings.homeCarouselShape, SHAPES),
-            homeCarouselIndicators: choice(values.homeCarouselIndicators, loaderSettings.homeCarouselIndicators, INDICATORS),
-            homeCarouselProgress: flag(values.homeCarouselProgress, loaderSettings.homeCarouselProgress),
-            homeLibraryNamesOnly: flag(values.homeLibraryNamesOnly, loaderSettings.homeLibraryNamesOnly),
-            collectionFilter: flag(values.collectionFilter, loaderSettings.collectionFilter)
-        }) : loaderSettings;
+        const next = values ? readSettings(values, loaderSettings) : loaderSettings;
         if (next.homeCarousel !== settings.homeCarousel) clearHome();
         settings = next;
         if (!values) {
@@ -195,369 +185,6 @@
         if (node && node.getAttribute(name) !== value) node.setAttribute(name, value);
     };
 
-    // Selects - The browser's customizable picker can lose its anchor inside a scrolling host view.
-    // Managed selects share one viewport-positioned picker, while their native controls remain the
-    // source of truth for values, forms and change events.
-    function createSelectController() {
-        let active = null;
-        let generatedId = 0;
-        const states = new Set();
-        const stateByControl = new WeakMap();
-        // Native lists - Without customizable selects (Firefox, Safari) the browser draws its own list,
-        // one line per option and as wide as the longest: with a mouse or the keyboard, the picker opens
-        // instead and the select keeps showing its value. Phones and tablets keep the system list.
-        const ownLists = !CSS.supports('appearance', 'base-select');
-        const NATIVE_LISTS = 'select:is(.emby-select,.emby-select-withcolor,.detailTrackSelect)';
-        const nativeStates = new WeakMap();
-        const coarsePointer = matchMedia('(pointer: coarse)');
-        const picker = element('div', 'lg-select-picker');
-        picker.id = 'lg-select-picker';
-        picker.setAttribute('role', 'listbox');
-        picker.hidden = true;
-        const selectedIndex = state => {
-            const index = state.control.selectedIndex;
-            return index >= 0 && !state.control.options[index]?.disabled ? index :
-                [...state.control.options].findIndex(option => !option.disabled);
-        };
-        const choices = () => [...picker.querySelectorAll('.lg-select-option:not(:disabled)')];
-        const focusChoice = (index, direction) => {
-            const options = choices();
-            (options.find(node => Number(node.dataset.lgSelectIndex) === index) ||
-                options[direction === 'up' ? options.length - 1 : 0])?.focus();
-        };
-        const close = focus => {
-            const state = active;
-            if (!state) return;
-            active = null;
-            optionsObserver.disconnect();
-            picker.hidden = true;
-            picker.replaceChildren();
-            if (state.native) state.trigger.removeAttribute('data-lg-menu-open');
-            else state.trigger.setAttribute('aria-expanded', 'false');
-            if (focus && state.trigger.isConnected) state.trigger.focus();
-        };
-        const sync = state => {
-            if (!states.has(state)) return;
-            setText(state.trigger, state.control.selectedOptions[0]?.textContent || '');
-            if (state.trigger.disabled !== state.control.disabled) state.trigger.disabled = state.control.disabled;
-        };
-        const position = () => {
-            const state = active;
-            if (!state || picker.hidden) return;
-            const rect = state.trigger.getBoundingClientRect();
-            const inset = 12, gap = 8;
-            const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-            const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
-            const width = Math.min(rect.width, Math.max(0, viewportWidth - inset * 2));
-            const left = Math.min(Math.max(inset, rect.left), viewportWidth - inset - width);
-            picker.style.width = width + 'px';
-            picker.style.maxHeight = Math.min(360, viewportHeight * .55) + 'px';
-            picker.style.left = '0px';
-            picker.style.right = 'auto';
-            picker.style.top = '0px';
-            picker.style.bottom = 'auto';
-            picker.style.visibility = 'hidden';
-            const origin = picker.getBoundingClientRect();
-            const host = origin.left || origin.top ? state.portal.getBoundingClientRect() : null;
-            const minX = Math.max(inset, host?.left ?? -Infinity);
-            const maxX = Math.min(viewportWidth - inset, host?.right ?? Infinity);
-            const boundedLeft = Math.max(minX, Math.min(left, maxX - width));
-            const minY = Math.max(inset, host?.top ?? 0) + inset;
-            const maxY = Math.min(viewportHeight - inset, host?.bottom ?? Infinity) - inset;
-            const height = picker.getBoundingClientRect().height;
-            const below = Math.max(0, maxY - rect.bottom - gap);
-            const above = Math.max(0, rect.top - minY - gap);
-            const top = below < Math.min(height, 160) && above > below ? rect.top - height - gap : rect.bottom + gap;
-            picker.style.left = Math.round(boundedLeft - origin.left) + 'px';
-            picker.style.top = Math.round(Math.max(minY, Math.min(top, maxY - height)) - origin.top) + 'px';
-            picker.style.visibility = '';
-        };
-        const choose = (state, index) => {
-            const option = state.control.options[index];
-            if (!option || option.disabled) return;
-            if (state.control.selectedIndex !== index) {
-                state.control.selectedIndex = index;
-                state.control.dispatchEvent(new Event('input', { bubbles: true }));
-                state.control.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-            sync(state);
-            close(true);
-        };
-        // The list mirrors the options as the browser shows them (label, hidden ones left out).
-        const render = state => {
-            picker.replaceChildren(...[...state.control.options].flatMap((option, index) => {
-                if (option.hidden) return [];
-                const choice = element('button', 'lg-select-option', option.label);
-                choice.type = 'button';
-                choice.dataset.lgSelectIndex = String(index);
-                choice.setAttribute('role', 'option');
-                choice.setAttribute('aria-selected', String(option.selected));
-                choice.tabIndex = option.selected ? 0 : -1;
-                choice.disabled = option.disabled;
-                choice.addEventListener('click', () => choose(state, index));
-                return [choice];
-            }));
-        };
-        // Options that change while the list is open (Polyfin adds sources as it finds them) show at
-        // once, as in a customizable picker; the focused option keeps the focus.
-        const optionsObserver = new MutationObserver(() => {
-            const state = active;
-            if (!state) return;
-            if (state.control.disabled || !state.control.options.length) {
-                close(true);
-                return;
-            }
-            const focused = picker.contains(document.activeElement) ? Number(document.activeElement.dataset.lgSelectIndex) : -1;
-            render(state);
-            position();
-            if (focused >= 0) focusChoice(focused);
-        });
-        const open = (state, direction) => {
-            if (!(states.has(state) || state.native) || state.control.disabled || !state.control.options.length) return;
-            if (active === state) {
-                close(true);
-                return;
-            }
-            close(false);
-            active = state;
-            if (picker.parentElement !== state.portal) state.portal.append(picker);
-            if (state.native) state.trigger.setAttribute('data-lg-menu-open', '');
-            else state.trigger.setAttribute('aria-expanded', 'true');
-            // A native list takes its options' text size (the track fields' is smaller).
-            picker.style.fontSize = state.native ? getComputedStyle(state.control.options[0]).fontSize : '';
-            render(state);
-            optionsObserver.observe(state.control, {
-                childList: true, subtree: true, characterData: true, attributes: true,
-                attributeFilter: ['disabled', 'hidden', 'label', 'selected']
-            });
-            picker.hidden = false;
-            position();
-            focusChoice(selectedIndex(state), direction);
-        };
-        // A native list's state is kept per select, so a second press closes it; the picker joins the
-        // select's dialog, whose focus trap would otherwise take the focus back.
-        const nativeState = target => {
-            const control = target instanceof Element ? target.closest(NATIVE_LISTS) : null;
-            if (!ownLists || !control || control.multiple || control.size > 1 || control.disabled || stateByControl.has(control) ||
-                control.querySelector('optgroup') || !enabled()) {
-                return null;
-            }
-            let state = nativeStates.get(control);
-            if (!state) {
-                state = { control, shell: control, trigger: control, portal: document.body, native: true };
-                nativeStates.set(control, state);
-            }
-            state.portal = control.closest('.dialog,dialog') || document.body;
-            return state;
-        };
-        const triggerElement = () => {
-            const trigger = element('button', 'emby-button lg-select-trigger');
-            trigger.type = 'button';
-            trigger.setAttribute('aria-haspopup', 'listbox');
-            trigger.setAttribute('aria-expanded', 'false');
-            return trigger;
-        };
-        const register = ({ control, shell, trigger, portal, restore = null }) => {
-            const state = { control, shell, trigger, portal, sync: () => sync(state) };
-            states.add(state);
-            stateByControl.set(control, state);
-            trigger.addEventListener('click', () => open(state));
-            trigger.addEventListener('keydown', event => {
-                if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
-                event.preventDefault();
-                open(state, event.key === 'ArrowDown' ? 'down' : 'up');
-            });
-            control.addEventListener('change', state.sync);
-            const observer = new MutationObserver(state.sync);
-            observer.observe(control, { attributes: true, attributeFilter: ['disabled'], childList: true, subtree: true });
-            state.destroy = () => {
-                if (!states.delete(state)) return;
-                if (active === state) close(false);
-                control.removeEventListener('change', state.sync);
-                observer.disconnect();
-                stateByControl.delete(control);
-                restore?.();
-            };
-            return state;
-        };
-        const create = ({ shellClass = '', controlClass = '', portal = document.body } = {}) => {
-            const control = element('select', 'lg-select-native' + (controlClass ? ' ' + controlClass : ''));
-            const shell = element('div', 'lg-select' + (shellClass ? ' ' + shellClass : ''));
-            const trigger = triggerElement();
-            control.tabIndex = -1;
-            control.setAttribute('aria-hidden', 'true');
-            shell.append(control, trigger);
-            return register({ control, shell, trigger, portal });
-        };
-        const adopt = (control, { shellClass = '' } = {}) => {
-            const existing = stateByControl.get(control);
-            if (existing) return existing;
-            if (!(control instanceof HTMLSelectElement) || !control.parentElement) return null;
-            const parent = control.parentElement;
-            const shell = element('div', 'lg-select' + (shellClass ? ' ' + shellClass : ''));
-            const trigger = triggerElement();
-            const original = {
-                tabIndex: control.tabIndex,
-                ariaHidden: control.getAttribute('aria-hidden'),
-                labels: []
-            };
-            const triggerId = control.id ? control.id + '-trigger' : 'lg-select-trigger-' + ++generatedId;
-            trigger.id = triggerId;
-            if (control.id) {
-                const labels = [...document.querySelectorAll('label[for]')].filter(label => label.htmlFor === control.id);
-                labels.forEach((label, index) => {
-                    original.labels.push({ label, htmlFor: label.htmlFor, id: label.id });
-                    if (!label.id) label.id = control.id + '-label-' + index;
-                    label.htmlFor = triggerId;
-                });
-                if (labels.length) trigger.setAttribute('aria-labelledby', labels.map(label => label.id).join(' '));
-            }
-            if (!trigger.hasAttribute('aria-labelledby') && control.hasAttribute('aria-labelledby')) {
-                trigger.setAttribute('aria-labelledby', control.getAttribute('aria-labelledby'));
-            }
-            if (!trigger.hasAttribute('aria-labelledby') && control.hasAttribute('aria-label')) {
-                trigger.setAttribute('aria-label', control.getAttribute('aria-label'));
-            }
-            control.classList.add('lg-select-native');
-            control.tabIndex = -1;
-            control.setAttribute('aria-hidden', 'true');
-            parent.insertBefore(shell, control);
-            shell.append(control, trigger);
-            return register({
-                control, shell, trigger, portal: document.body,
-                restore: () => {
-                    original.labels.forEach(({ label, htmlFor, id }) => {
-                        label.htmlFor = htmlFor;
-                        if (id) label.id = id;
-                        else label.removeAttribute('id');
-                    });
-                    control.classList.remove('lg-select-native');
-                    control.tabIndex = original.tabIndex;
-                    if (original.ariaHidden === null) control.removeAttribute('aria-hidden');
-                    else control.setAttribute('aria-hidden', original.ariaHidden);
-                    if (shell.parentElement) shell.before(control);
-                    shell.remove();
-                }
-            });
-        };
-        listen(document, 'pointerdown', event => {
-            if (active && !active.shell.contains(event.target) && !picker.contains(event.target)) close(false);
-        }, true);
-        // Keys - Only while focus is in the open picker (Escape also on its trigger); Tab closes it and
-        // moves on from the trigger, and focus that lands anywhere else closes it. Captured: the press that
-        // opens it moves no option, and dialogs that keep their keys from the player still get theirs here.
-        listen(document, 'keydown', event => {
-            if (!active) return;
-            const focused = document.activeElement;
-            if (event.key === 'Escape' && (picker.contains(focused) || focused === active.trigger)) {
-                event.preventDefault();
-                close(true);
-                return;
-            }
-            if (!picker.contains(focused)) return;
-            if (event.key === 'Tab') {
-                close(true);
-                return;
-            }
-            const options = choices();
-            const current = options.indexOf(document.activeElement);
-            if (event.key === 'Home' || event.key === 'End' || event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                event.preventDefault();
-                const index = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 :
-                    Math.min(options.length - 1, Math.max(0, current + (event.key === 'ArrowDown' ? 1 : -1)));
-                options[index]?.focus();
-                return;
-            }
-            if ((event.key === 'Enter' || event.key === ' ') && document.activeElement?.dataset.lgSelectIndex !== undefined) {
-                event.preventDefault();
-                choose(active, Number(document.activeElement.dataset.lgSelectIndex));
-            }
-        }, true);
-        // Native lists - Jellyfin's own sheet (TV layouts) prevents these events first and stays.
-        listen(document, 'mousedown', event => {
-            if (event.button !== 0 || event.defaultPrevented || coarsePointer.matches) return;
-            const state = nativeState(event.target);
-            if (!state) return;
-            event.preventDefault();
-            state.control.focus({ preventScroll: true });
-            open(state);
-        });
-        listen(document, 'keydown', event => {
-            if (active || event.defaultPrevented || event.ctrlKey || event.metaKey ||
-                !['ArrowDown', 'ArrowUp', 'Enter', ' ', 'F4'].includes(event.key)) {
-                return;
-            }
-            const state = nativeState(event.target);
-            if (!state) return;
-            event.preventDefault();
-            open(state, event.key === 'ArrowUp' ? 'up' : 'down');
-        });
-        listen(document, 'focusin', event => {
-            if (active && !picker.contains(event.target) && !active.shell.contains(event.target)) close(false);
-        });
-        listen(window, 'resize', position);
-        // Scrolling - Placement from a scroll handler lags the compositor by a frame: a scrolling view
-        // closes the picker, as it hides the tooltip; the picker's own list scrolls freely.
-        listen(window, 'scroll', event => {
-            if (active && !(event.target instanceof Node && picker.contains(event.target))) close(false);
-        }, true);
-        listen(document, 'visibilitychange', () => { if (document.hidden) close(false); });
-        return {
-            create,
-            adopt,
-            get: control => stateByControl.get(control) || null,
-            // A page that leaves with its picker open reports nothing else.
-            sync() {
-                if (active && !visible(active.trigger)) close(false);
-            },
-            stop() {
-                close(false);
-                [...states].forEach(state => state.destroy());
-                picker.remove();
-            }
-        };
-    }
-    const selectController = createSelectController();
-    // Preference selects - Host pages use native selects inside a scrolling view. Adopt each regular
-    // field on those pages so the shared picker keeps its viewport position; media-track selects keep
-    // their dedicated playback behavior.
-    const preferenceSelects = new Set();
-    function clearPreferenceSelects() {
-        for (const select of preferenceSelects) select.destroy();
-        preferenceSelects.clear();
-    }
-    function syncPreferenceSelects() {
-        if (!route().startsWith('#/mypreferences')) {
-            clearPreferenceSelects();
-            return;
-        }
-        const current = new Set();
-        for (const control of document.querySelectorAll('select.emby-select,select.emby-select-withcolor')) {
-            if (!(control instanceof HTMLSelectElement)) continue;
-            const existing = selectController.get(control);
-            if (existing) {
-                if (existing.shell.classList.contains('lg-host-select')) {
-                    existing.sync();
-                    preferenceSelects.add(existing);
-                    current.add(existing);
-                }
-                continue;
-            }
-            if (control.multiple || control.size > 1 || control.classList.contains('detailTrackSelect') ||
-                control.classList.contains('lg-select-native')) continue;
-            const select = selectController.adopt(control, { shellClass: 'lg-host-select' });
-            if (!select) continue;
-            select.sync();
-            preferenceSelects.add(select);
-            current.add(select);
-        }
-        for (const select of [...preferenceSelects]) {
-            if (!current.has(select)) {
-                select.destroy();
-                preferenceSelects.delete(select);
-            }
-        }
-    }
     // Owned attributes - Attributes written on native controls keep the value they replaced and one
     // value per owner; releasing one shows the next, unless the page has written its own since.
     const ownedAttributes = new Map();
@@ -795,16 +422,6 @@
     // Slides - The images already whole in this session: a rebuilt banner shows them at once.
     const loadedSlides = new Set();
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    // Details pages - The item id each page last showed (viewbeforeshow, in the task that shows the page;
-    // viewshow comes frames later): the collection mark waits for the page of its item.
-    const viewIds = new WeakMap();
-    const rememberViewId = e => {
-        if (e.target instanceof Element && e.target.matches('.itemDetailPage') && e.detail?.params?.id) {
-            viewIds.set(e.target, e.detail.params.id);
-        }
-    };
-    listen(document, 'viewbeforeshow', rememberViewId, true);
-    listen(document, 'viewshow', rememberViewId, true);
     const details = item => {
         const q = new URLSearchParams({ id: item.Id });
         const server = client?.serverId?.();
@@ -1387,9 +1004,7 @@
     const COLLECTION_ITEMS = '.collectionItems:not(.hide):not([hidden])';
     // Items - Name, image and type of the route's library or details item, asked once per session and
     // id as soon as the route shows it, before the page's own image requests queue up ahead of it.
-    // Types - A details item's type, also read from the card that opened it: React removes a
-    // library's cards before Jellyfin shows the details page.
-    const routeItems = new Map(), itemTypes = new Map();
+    const routeItems = new Map();
     let routeItemsKey = '';
     // Posters - --lg-poster-min-width (Custom CSS, or the settings page on <html>) turns Jellyfin's poster
     // grids into columns: the stylesheet needs this mark, an unset variable keeps Jellyfin's widths.
@@ -1425,8 +1040,9 @@
         });
         return null;
     }
-    // Collections - A details item's type: from the card that opened it, read while it is still in
-    // the document (the route changes first), else from the route's item.
+    // Types - A details item's type, from the card that opened it, else from the route's item. The card is
+    // read as the route changes: React removes it before Jellyfin shows the details page.
+    const itemTypes = new Map();
     function detailsType(api, key, id) {
         if (!key) return '';
         const name = routeItemName(key, id);
@@ -1434,12 +1050,22 @@
         if (card) itemTypes.set(name, card.getAttribute('data-type'));
         return itemTypes.get(name) || routeItem(api, key, id)?.Type || '';
     }
-    // Context - The library page shown (v12 libraries use topParentId; item links may still use
-    // #/list), or a collection's details page.
+    // Views - The item id each details page last showed (viewbeforeshow, in the task that shows it;
+    // viewshow comes frames later): the collection mark waits for the page of its item.
+    const viewIds = new WeakMap();
+    const rememberViewId = e => {
+        if (e.target instanceof Element && e.target.matches('.itemDetailPage') && e.detail?.params?.id) {
+            viewIds.set(e.target, e.detail.params.id);
+        }
+    };
+    listen(document, 'viewbeforeshow', rememberViewId, true);
+    listen(document, 'viewshow', rememberViewId, true);
+    // Context - The library page shown, or a collection's details page. v12 libraries use topParentId;
+    // item links may still use #/list and parentId.
+    const routeLibraryId = () => route() === '#/details' ? '' : params().get('topParentId') || params().get('parentId') || '';
     function pageCardContext() {
-        const path = route(), api = currentClient(), key = sessionKey(api);
-        const libraryId = path !== '#/details' && (params().get('topParentId') || params().get('parentId'));
-        const id = path === '#/details' && params().get('id');
+        const api = currentClient(), key = sessionKey(api), libraryId = routeLibraryId();
+        const id = route() === '#/details' && params().get('id');
         if (libraryId) {
             routeItem(api, key, libraryId);
             // Every library route shares this layout, so the page is recognized by it, not by route;
@@ -1647,7 +1273,7 @@
     }
     function syncPendingControls(on) {
         const toolbar = libraryToolbar();
-        const library = on && route() !== '#/details' && Boolean(params().get('topParentId') || params().get('parentId'));
+        const library = on && Boolean(routeLibraryId());
         if (!library) pendingRoute = '';
         else if (location.hash !== pendingRoute) {
             pendingRoute = location.hash;
@@ -2082,6 +1708,369 @@
     function syncLanguage() {
         syncHeroLabels();
         document.querySelectorAll('.lg-detail-metadata > summary').forEach(node => setText(node, translate('ItemDetails')));
+    }
+
+    // =====================================================================
+    // Selects
+    // =====================================================================
+    // Controller - The browser's own picker can lose its anchor in a scrolling view: managed selects share
+    // one placed in the window, and the native controls keep the values, forms and change events.
+    function createSelectController() {
+        let active = null;
+        let generatedId = 0;
+        const states = new Set();
+        const stateByControl = new WeakMap();
+        // Native lists - Without customizable selects (Firefox, Safari), the browser's list is as wide as
+        // its longest option: a mouse or keyboard press opens the picker instead, touch keeps that list.
+        const ownLists = !CSS.supports('appearance', 'base-select');
+        const NATIVE_LISTS = 'select:is(.emby-select,.emby-select-withcolor,.detailTrackSelect)';
+        const nativeStates = new WeakMap();
+        const coarsePointer = matchMedia('(pointer: coarse)');
+        const picker = element('div', 'lg-select-picker');
+        picker.id = 'lg-select-picker';
+        picker.setAttribute('role', 'listbox');
+        picker.hidden = true;
+        const selectedIndex = state => {
+            const index = state.control.selectedIndex;
+            return index >= 0 && !state.control.options[index]?.disabled ? index :
+                [...state.control.options].findIndex(option => !option.disabled);
+        };
+        const choices = () => [...picker.querySelectorAll('.lg-select-option:not(:disabled)')];
+        const focusChoice = (index, direction) => {
+            const options = choices();
+            (options.find(node => Number(node.dataset.lgSelectIndex) === index) ||
+                options[direction === 'up' ? options.length - 1 : 0])?.focus();
+        };
+        const close = focus => {
+            const state = active;
+            if (!state) return;
+            active = null;
+            optionsObserver.disconnect();
+            picker.hidden = true;
+            picker.replaceChildren();
+            if (state.native) state.trigger.removeAttribute('data-lg-menu-open');
+            else state.trigger.setAttribute('aria-expanded', 'false');
+            if (focus && state.trigger.isConnected) state.trigger.focus();
+        };
+        const sync = state => {
+            if (!states.has(state)) return;
+            setText(state.trigger, state.control.selectedOptions[0]?.textContent || '');
+            if (state.trigger.disabled !== state.control.disabled) state.trigger.disabled = state.control.disabled;
+        };
+        const position = () => {
+            const state = active;
+            if (!state || picker.hidden) return;
+            const rect = state.trigger.getBoundingClientRect();
+            const inset = 12, gap = 8;
+            const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+            const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+            const width = Math.min(rect.width, Math.max(0, viewportWidth - inset * 2));
+            const left = Math.min(Math.max(inset, rect.left), viewportWidth - inset - width);
+            picker.style.width = width + 'px';
+            picker.style.maxHeight = Math.min(360, viewportHeight * .55) + 'px';
+            picker.style.left = '0px';
+            picker.style.right = 'auto';
+            picker.style.top = '0px';
+            picker.style.bottom = 'auto';
+            picker.style.visibility = 'hidden';
+            const origin = picker.getBoundingClientRect();
+            const host = origin.left || origin.top ? state.portal.getBoundingClientRect() : null;
+            const minX = Math.max(inset, host?.left ?? -Infinity);
+            const maxX = Math.min(viewportWidth - inset, host?.right ?? Infinity);
+            const boundedLeft = Math.max(minX, Math.min(left, maxX - width));
+            const minY = Math.max(inset, host?.top ?? 0) + inset;
+            const maxY = Math.min(viewportHeight - inset, host?.bottom ?? Infinity) - inset;
+            const height = picker.getBoundingClientRect().height;
+            const below = Math.max(0, maxY - rect.bottom - gap);
+            const above = Math.max(0, rect.top - minY - gap);
+            const top = below < Math.min(height, 160) && above > below ? rect.top - height - gap : rect.bottom + gap;
+            picker.style.left = Math.round(boundedLeft - origin.left) + 'px';
+            picker.style.top = Math.round(Math.max(minY, Math.min(top, maxY - height)) - origin.top) + 'px';
+            picker.style.visibility = '';
+        };
+        const choose = (state, index) => {
+            const option = state.control.options[index];
+            if (!option || option.disabled) return;
+            if (state.control.selectedIndex !== index) {
+                state.control.selectedIndex = index;
+                state.control.dispatchEvent(new Event('input', { bubbles: true }));
+                state.control.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            sync(state);
+            close(true);
+        };
+        // The list mirrors the options as the browser shows them (label, hidden ones left out).
+        const render = state => {
+            picker.replaceChildren(...[...state.control.options].flatMap((option, index) => {
+                if (option.hidden) return [];
+                const choice = element('button', 'lg-select-option', option.label);
+                choice.type = 'button';
+                choice.dataset.lgSelectIndex = String(index);
+                choice.setAttribute('role', 'option');
+                choice.setAttribute('aria-selected', String(option.selected));
+                choice.tabIndex = option.selected ? 0 : -1;
+                choice.disabled = option.disabled;
+                choice.addEventListener('click', () => choose(state, index));
+                return [choice];
+            }));
+        };
+        // Options that change while the list is open (Polyfin adds sources as it finds them) show at
+        // once, as in a customizable picker; the focused option keeps the focus.
+        const optionsObserver = new MutationObserver(() => {
+            const state = active;
+            if (!state) return;
+            if (state.control.disabled || !state.control.options.length) {
+                close(true);
+                return;
+            }
+            const focused = picker.contains(document.activeElement) ? Number(document.activeElement.dataset.lgSelectIndex) : -1;
+            render(state);
+            position();
+            if (focused >= 0) focusChoice(focused);
+        });
+        const open = (state, direction) => {
+            if (!(states.has(state) || state.native) || state.control.disabled || !state.control.options.length) return;
+            if (active === state) {
+                close(true);
+                return;
+            }
+            close(false);
+            active = state;
+            if (picker.parentElement !== state.portal) state.portal.append(picker);
+            if (state.native) state.trigger.setAttribute('data-lg-menu-open', '');
+            else state.trigger.setAttribute('aria-expanded', 'true');
+            // A native list takes its options' text size (the track fields' is smaller).
+            picker.style.fontSize = state.native ? getComputedStyle(state.control.options[0]).fontSize : '';
+            render(state);
+            optionsObserver.observe(state.control, {
+                childList: true, subtree: true, characterData: true, attributes: true,
+                attributeFilter: ['disabled', 'hidden', 'label', 'selected']
+            });
+            picker.hidden = false;
+            position();
+            focusChoice(selectedIndex(state), direction);
+        };
+        // A native list's state is kept per select, so a second press closes it; the picker joins the
+        // select's dialog, whose focus trap would otherwise take the focus back.
+        const nativeState = target => {
+            const control = target instanceof Element ? target.closest(NATIVE_LISTS) : null;
+            if (!ownLists || !control || control.multiple || control.size > 1 || control.disabled || stateByControl.has(control) ||
+                control.querySelector('optgroup') || !enabled()) {
+                return null;
+            }
+            let state = nativeStates.get(control);
+            if (!state) {
+                state = { control, shell: control, trigger: control, portal: document.body, native: true };
+                nativeStates.set(control, state);
+            }
+            state.portal = control.closest('.dialog,dialog') || document.body;
+            return state;
+        };
+        const triggerElement = () => {
+            const trigger = element('button', 'emby-button lg-select-trigger');
+            trigger.type = 'button';
+            trigger.setAttribute('aria-haspopup', 'listbox');
+            trigger.setAttribute('aria-expanded', 'false');
+            return trigger;
+        };
+        const register = ({ control, shell, trigger, portal, restore = null }) => {
+            const state = { control, shell, trigger, portal, sync: () => sync(state) };
+            states.add(state);
+            stateByControl.set(control, state);
+            trigger.addEventListener('click', () => open(state));
+            trigger.addEventListener('keydown', event => {
+                if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+                event.preventDefault();
+                open(state, event.key === 'ArrowDown' ? 'down' : 'up');
+            });
+            control.addEventListener('change', state.sync);
+            const observer = new MutationObserver(state.sync);
+            observer.observe(control, { attributes: true, attributeFilter: ['disabled'], childList: true, subtree: true });
+            state.destroy = () => {
+                if (!states.delete(state)) return;
+                if (active === state) close(false);
+                control.removeEventListener('change', state.sync);
+                observer.disconnect();
+                stateByControl.delete(control);
+                restore?.();
+            };
+            return state;
+        };
+        const create = ({ shellClass = '', controlClass = '', portal = document.body } = {}) => {
+            const control = element('select', 'lg-select-native' + (controlClass ? ' ' + controlClass : ''));
+            const shell = element('div', 'lg-select' + (shellClass ? ' ' + shellClass : ''));
+            const trigger = triggerElement();
+            control.tabIndex = -1;
+            control.setAttribute('aria-hidden', 'true');
+            shell.append(control, trigger);
+            return register({ control, shell, trigger, portal });
+        };
+        const adopt = (control, { shellClass = '' } = {}) => {
+            const existing = stateByControl.get(control);
+            if (existing) return existing;
+            if (!(control instanceof HTMLSelectElement) || !control.parentElement) return null;
+            const parent = control.parentElement;
+            const shell = element('div', 'lg-select' + (shellClass ? ' ' + shellClass : ''));
+            const trigger = triggerElement();
+            const original = {
+                tabIndex: control.tabIndex,
+                ariaHidden: control.getAttribute('aria-hidden'),
+                labels: []
+            };
+            const triggerId = control.id ? control.id + '-trigger' : 'lg-select-trigger-' + ++generatedId;
+            trigger.id = triggerId;
+            if (control.id) {
+                const labels = [...document.querySelectorAll('label[for]')].filter(label => label.htmlFor === control.id);
+                labels.forEach((label, index) => {
+                    original.labels.push({ label, htmlFor: label.htmlFor, id: label.id });
+                    if (!label.id) label.id = control.id + '-label-' + index;
+                    label.htmlFor = triggerId;
+                });
+                if (labels.length) trigger.setAttribute('aria-labelledby', labels.map(label => label.id).join(' '));
+            }
+            if (!trigger.hasAttribute('aria-labelledby') && control.hasAttribute('aria-labelledby')) {
+                trigger.setAttribute('aria-labelledby', control.getAttribute('aria-labelledby'));
+            }
+            if (!trigger.hasAttribute('aria-labelledby') && control.hasAttribute('aria-label')) {
+                trigger.setAttribute('aria-label', control.getAttribute('aria-label'));
+            }
+            control.classList.add('lg-select-native');
+            control.tabIndex = -1;
+            control.setAttribute('aria-hidden', 'true');
+            parent.insertBefore(shell, control);
+            shell.append(control, trigger);
+            return register({
+                control, shell, trigger, portal: document.body,
+                restore: () => {
+                    original.labels.forEach(({ label, htmlFor, id }) => {
+                        label.htmlFor = htmlFor;
+                        if (id) label.id = id;
+                        else label.removeAttribute('id');
+                    });
+                    control.classList.remove('lg-select-native');
+                    control.tabIndex = original.tabIndex;
+                    if (original.ariaHidden === null) control.removeAttribute('aria-hidden');
+                    else control.setAttribute('aria-hidden', original.ariaHidden);
+                    if (shell.parentElement) shell.before(control);
+                    shell.remove();
+                }
+            });
+        };
+        listen(document, 'pointerdown', event => {
+            if (active && !active.shell.contains(event.target) && !picker.contains(event.target)) close(false);
+        }, true);
+        // Keys - Only while focus is in the open picker (Escape also on its trigger). Captured: the press
+        // that opens it moves no option, and dialogs that keep their keys from the player still work.
+        listen(document, 'keydown', event => {
+            if (!active) return;
+            const focused = document.activeElement;
+            if (event.key === 'Escape' && (picker.contains(focused) || focused === active.trigger)) {
+                event.preventDefault();
+                close(true);
+                return;
+            }
+            if (!picker.contains(focused)) return;
+            if (event.key === 'Tab') {
+                close(true);
+                return;
+            }
+            const options = choices();
+            const current = options.indexOf(document.activeElement);
+            if (event.key === 'Home' || event.key === 'End' || event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                const index = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 :
+                    Math.min(options.length - 1, Math.max(0, current + (event.key === 'ArrowDown' ? 1 : -1)));
+                options[index]?.focus();
+                return;
+            }
+            if ((event.key === 'Enter' || event.key === ' ') && document.activeElement?.dataset.lgSelectIndex !== undefined) {
+                event.preventDefault();
+                choose(active, Number(document.activeElement.dataset.lgSelectIndex));
+            }
+        }, true);
+        // Native lists - Jellyfin's own sheet (TV layouts) prevents these events first and stays.
+        listen(document, 'mousedown', event => {
+            if (event.button !== 0 || event.defaultPrevented || coarsePointer.matches) return;
+            const state = nativeState(event.target);
+            if (!state) return;
+            event.preventDefault();
+            state.control.focus({ preventScroll: true });
+            open(state);
+        });
+        listen(document, 'keydown', event => {
+            if (active || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+                !['ArrowDown', 'ArrowUp', 'Enter', ' ', 'F4'].includes(event.key)) {
+                return;
+            }
+            const state = nativeState(event.target);
+            if (!state) return;
+            event.preventDefault();
+            open(state, event.key === 'ArrowUp' ? 'up' : 'down');
+        });
+        listen(document, 'focusin', event => {
+            if (active && !picker.contains(event.target) && !active.shell.contains(event.target)) close(false);
+        });
+        listen(window, 'resize', position);
+        // Scrolling - Placement from a scroll handler lags the compositor by a frame: a scrolling view
+        // closes the picker, as it hides the tooltip; the picker's own list scrolls freely.
+        listen(window, 'scroll', event => {
+            if (active && !(event.target instanceof Node && picker.contains(event.target))) close(false);
+        }, true);
+        listen(document, 'visibilitychange', () => { if (document.hidden) close(false); });
+        return {
+            create,
+            adopt,
+            get: control => stateByControl.get(control) || null,
+            // A page that leaves with its picker open reports nothing else.
+            sync() {
+                if (active && !visible(active.trigger)) close(false);
+            },
+            stop() {
+                close(false);
+                [...states].forEach(state => state.destroy());
+                picker.remove();
+            }
+        };
+    }
+    const selectController = createSelectController();
+    // Preference selects - Jellyfin's settings pages scroll in a view of their own: their selects are
+    // adopted, except track fields.
+    const preferenceSelects = new Set();
+    function clearPreferenceSelects() {
+        for (const select of preferenceSelects) select.destroy();
+        preferenceSelects.clear();
+    }
+    function syncPreferenceSelects() {
+        if (!route().startsWith('#/mypreferences')) {
+            clearPreferenceSelects();
+            return;
+        }
+        const current = new Set();
+        for (const control of document.querySelectorAll('select.emby-select,select.emby-select-withcolor')) {
+            if (!(control instanceof HTMLSelectElement)) continue;
+            const existing = selectController.get(control);
+            if (existing) {
+                if (existing.shell.classList.contains('lg-host-select')) {
+                    existing.sync();
+                    preferenceSelects.add(existing);
+                    current.add(existing);
+                }
+                continue;
+            }
+            if (control.multiple || control.size > 1 || control.classList.contains('detailTrackSelect') ||
+                control.classList.contains('lg-select-native')) continue;
+            const select = selectController.adopt(control, { shellClass: 'lg-host-select' });
+            if (!select) continue;
+            select.sync();
+            preferenceSelects.add(select);
+            current.add(select);
+        }
+        for (const select of [...preferenceSelects]) {
+            if (!current.has(select)) {
+                select.destroy();
+                preferenceSelects.delete(select);
+            }
+        }
     }
 
     // =====================================================================
@@ -2556,7 +2545,6 @@
         },
         selects: selectController,
         preferences: {
-            assets: ASSETS,
             assetUrl,
             loaderChoices,
             api: currentClient,
