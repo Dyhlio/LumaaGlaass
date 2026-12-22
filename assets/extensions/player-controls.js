@@ -647,7 +647,8 @@
             setStatus(status, 'MessagePleaseWait');
             try {
                 const items = [];
-                const query = { SeasonId: season.Id, IsMissing: false, Fields: 'UserData,SeriesId' };
+                // The list becomes the queue: Jellyfin's own queue fields, for chapters and seek previews.
+                const query = { SeasonId: season.Id, IsMissing: false, Fields: 'Chapters,MediaSources,Trickplay' };
                 for await (const episodes of episodePages(read, ctx.item.SeriesId, query)) {
                     if (!valid() || request !== episodeRequest) return;
                     items.push(...episodes.map(item => ({ ...item, ServerId: ctx.item.ServerId })));
