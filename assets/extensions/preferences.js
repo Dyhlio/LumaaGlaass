@@ -1764,7 +1764,13 @@
             if (own) adoptPreferences(state.key, values);
             message = own ? 'SettingsSaved' : 'SettingsSavedOther';
         } catch { /* The form keeps the choices for another try. */ }
-        if (preferencesPage !== state) return;
+        if (preferencesPage !== state) {
+            // Closed and opened again meanwhile: the new page may have read the values before this save.
+            if (preferencesPage?.key === state.key && sameId(preferencesPage.userId, state.userId)) {
+                loadPagePreferences(preferencesPage, api, own);
+            }
+            return;
+        }
         state.fields.disabled = false;
         state.submit.disabled = false;
         state.secondary.disabled = false;
