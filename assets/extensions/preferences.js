@@ -680,7 +680,7 @@
         ['(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)',
             ['surface', 'blur-control', 'blur-panel']],
         ['(prefers-reduced-transparency: reduce)', ['blur-backdrop']],
-        ['(prefers-contrast: more)', ['edge', 'edge-open']],
+        ['(prefers-contrast: more), (forced-colors: active)', ['edge', 'edge-open']],
         ['(forced-colors: active)', ['color-text', 'color-text-secondary', 'color-text-on-primary', 'color-focus']]
     ].map(([query, names]) => [matchMedia(query), names]);
     function normalizeTheme(saved) {
@@ -1631,8 +1631,12 @@
         }
         return { values, invalid };
     }
+    // Preview - A color left to the theme may derive from the one just changed: its swatch follows.
     function previewTheme(state) {
         applyThemeVariables(collectTheme(state).values);
+        for (const entry of state.theme.values()) {
+            if (entry.variable.type.control === 'color' && !entry.set) setThemeEntry(entry, '');
+        }
     }
     // Controls - A field waits for the switch it requires; inactive dependent rows stay out of the
     // way. A file the server loads locks its fields instead, with a note explaining why.
