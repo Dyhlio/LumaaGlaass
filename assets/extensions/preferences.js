@@ -714,14 +714,15 @@
         ['SettingsRecipeBiggerPosters', { 'poster-min-width': '240px' }],
         ['SettingsRecipeSmallerPosters', { 'poster-min-width': '150px' }]
     ];
-    // Accessibility - The variables each system preference sets in the stylesheet keep its values
-    // there, as the documentation's no-preference wrapper would: a choice never undoes them.
+    // Accessibility - The variables each system preference sets in the stylesheet, and those derived from
+    // them, keep its values there: a choice never undoes them.
     const THEME_GUARDS = [
         ['(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)',
-            ['surface', 'blur-control', 'blur-panel']],
+            ['surface', 'surface-hover', 'surface-open', 'blur-control', 'blur-panel']],
         ['(prefers-reduced-transparency: reduce)', ['blur-backdrop']],
         ['(prefers-contrast: more), (forced-colors: active)', ['edge', 'edge-open']],
-        ['(forced-colors: active)', ['color-text', 'color-text-secondary', 'color-text-on-primary', 'color-focus']]
+        ['(forced-colors: active)',
+            ['color-text', 'color-text-secondary', 'color-text-on-primary', 'color-focus', 'surface-primary-hover']]
     ].map(([query, names]) => [matchMedia(query), names]);
     function normalizeTheme(saved) {
         const result = {};
