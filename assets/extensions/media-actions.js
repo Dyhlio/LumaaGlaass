@@ -6,9 +6,9 @@
     // =====================================================================
     // Configuration
     // =====================================================================
-    // Options - window.LumaaGlaassMediaActionsOptions: native, details or hide (cornerButtons: native or hide per item group).
+    // Options - window.LumaaGlaassMediaActionsOptions: native, details or hide (cornerButtons: native or hide).
     // Docs: customization.md#media-actions.
-    // Item groups - Shared by thumbnail and corner-button settings; changing one setting never changes the other.
+    // Item groups - Shared by the thumbnail and corner-button settings.
     const TYPE_GROUPS = Object.freeze({
         Movie: 'movies', Episode: 'episodes', Series: 'series', Season: 'seasons', BoxSet: 'collections',
         CollectionFolder: 'libraries', UserView: 'libraries', Folder: 'folders'
@@ -22,8 +22,7 @@
             home: { movies: 'native', episodes: 'native' },
             elsewhere: { movies: 'native', episodes: 'native' }
         },
-        // Corner buttons - Watched, favorite and more actions in a thumbnail's corner.
-        // This remains independent from the central thumbnail Play shortcut.
+        // Corner buttons - Watched, favorite and more, apart from the thumbnail's central Play.
         cornerButtons: nativeGroup(),
         mainButtons: { collections: 'native', series: 'native', seasons: 'native' }
     };
@@ -34,7 +33,7 @@
     const group = (values, fallbacks, allowed) => Object.freeze(Object.fromEntries(
         Object.entries(fallbacks).map(([name, fallback]) => [name, choice(values?.[name], fallback, allowed)])));
     const thumbnails = group(configured.thumbnails, defaults.thumbnails, MODES);
-    // Compatibility - A previous scalar applied one corner-button mode to every item group.
+    // Corner buttons - A single mode applies to every item group.
     const configuredCornerButtons = typeof configured.cornerButtons === 'string'
         ? Object.fromEntries(GROUP_KEYS.map(name => [name, configured.cornerButtons]))
         : configured.cornerButtons;
@@ -170,7 +169,7 @@
             display: none !important;
         }
 
-        /* Corner actions - Hide the desktop action group or only More in the mobile group, which also contains Play. */
+        /* Corner actions - The desktop group, or only More in the mobile group, which also holds Play. */
         [data-lg-media-hide-corner-buttons] .cardOverlayContainer > .cardOverlayButton-br:not(.cardIndicators),
         [data-lg-media-hide-corner-buttons] .cardOverlayButton-br:not(.cardIndicators) > [data-action="menu"] {
             display: none !important;
@@ -207,6 +206,7 @@
             display: none;
         }
     `);
+
     // =====================================================================
     // Card actions
     // =====================================================================
@@ -217,8 +217,8 @@
     // pages) draw MUI's PlayArrow svg, whose path takes the outline of MUI's Info icon.
     const PLAY_ICONS = '.material-icons:is(.play_arrow,.info),svg[data-testid="PlayArrowIcon"] > path';
     const INFO_PATH = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m1 15h-2v-6h2zm0-8h-2V7h2z';
-    // State - Rewritten thumbnail buttons with their card identity and icon, and cards whose thumbnail
-    // actions are hidden, for stop().
+    // State - Rewritten thumbnail buttons with their card identity and icon, and the cards whose central
+    // or corner actions are hidden, for stop().
     const cards = new Map();
     const hiddenThumbnails = new Set();
     const hiddenCornerButtons = new Set();
@@ -284,7 +284,6 @@
         const group = cardGroup(card);
         return group ? settings.cornerButtons[group] : 'native';
     }
-    // Cards - "details" reuses Jellyfin's native link action rather than its router.
     function thumbnailMode(card) {
         const group = cardGroup(card);
         if (!group) return 'native';
@@ -340,6 +339,7 @@
         hiddenThumbnails.forEach(releaseThumbnail);
         hiddenCornerButtons.forEach(releaseCornerButtons);
     }
+    // Cards - "details" reuses Jellyfin's native link action rather than its router.
     function syncCard(button) {
         const saved = cards.get(button);
         const ctx = button.isConnected ? cardContext(button) : null;
@@ -621,7 +621,6 @@
         if (!['Series', 'Season', 'BoxSet'].includes(state.item.Type)) return;
         if (!Number.isFinite(position) || position !== 0) return;
         const mode = settings.mainButtons[TYPE_GROUPS[state.item.Type]];
-        // hide wins over details: no target is resolved for a hidden button.
         if (mode === 'hide') {
             state.page.toggleAttribute('data-lg-media-hide-main', true);
             return;

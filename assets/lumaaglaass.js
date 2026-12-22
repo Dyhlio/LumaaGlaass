@@ -138,7 +138,7 @@
         }
     };
     const language = () => (document.documentElement.lang || navigator.language).slice(0, 2).toLowerCase();
-    // Localization - Theme strings never go through Jellyfin; other keys use Jellyfin's string, else English.
+    // Localization - Theme strings never go through Jellyfin; other keys use its string, else English.
     const translate = key => key in THEME_STRINGS.en ?
         THEME_STRINGS[language()]?.[key] || THEME_STRINGS.en[key] :
         nativeI18n.translate(key) || ENGLISH[key] || key;
@@ -160,7 +160,7 @@
     };
     const route = () => location.hash.split('?')[0].replace(/\.html$/, '');
     const home = () => route() === '#/home';
-    // Theme - Only the stylesheet defines --lg-motion: the settings page writes other tokens inline on <html>.
+    // Theme - Only the stylesheet defines --lg-motion; the settings page writes other tokens on <html>.
     const enabled = () => getComputedStyle(document.documentElement).getPropertyValue('--lg-motion').trim() !== '';
     const currentClient = () => {
         try {
@@ -230,7 +230,7 @@
     function pruneOwnedAttributes() {
         for (const node of ownedAttributes.keys()) if (!node.isConnected) ownedAttributes.delete(node);
     }
-    // Names - The text a control gives assistive technology: hidden parts (aria-hidden icons) do not count.
+    // Names - The text a control gives assistive technology, without its aria-hidden icons.
     const ownText = node => [...node.childNodes].map(child => child.nodeType === Node.TEXT_NODE ? child.nodeValue :
         child instanceof Element && !child.matches('[aria-hidden="true"],.hide,[hidden]') ? ownText(child) : '').join('');
     // Names - The theme names a control only while it has no name of its own: no text, no
@@ -366,7 +366,7 @@
         return list;
     };
     // Random items - A one-item probe gives the total, then a window at a random index reaches the whole
-    // catalog even when a server ignores random sorting. Both sort the same: Polyfin draws among fewer titles.
+    // catalog on servers that ignore random sorting. Same sort in both: Polyfin draws among fewer titles.
     async function randomItems(api, userId, query, limit) {
         const probe = await api.getItems(userId, { ...query, SortBy: 'Random', Limit: 1 });
         if (!probe?.Items?.length) return [];
@@ -544,8 +544,7 @@
                     IncludeItemTypes: 'Movie,Series', Recursive: true, EnableImages: true, ImageTypes: 'Backdrop,Primary',
                     Fields: 'Overview,Genres,CommunityRating,OfficialRating,ProductionYear,ProviderIds,' + BACKDROP_FIELDS
                 };
-                // Library-scoped queries make each library contribute. Ten
-                // items per view give every library a share instead of the largest one.
+                // Ten items per view give every library a share instead of the largest one.
                 const views = (await api.getUserViews({}, userId))?.Items || [];
                 const parts = views.map(() => []);
                 const direct = views.map((view, i) => randomItems(api, userId, { ...query, ParentId: view.Id }, 10)
@@ -805,9 +804,8 @@
         syncHeroLabels();
         resumeClock();
     }
-    // Carousel - The clock ticks only while the banner can advance; whatever paused it (the pause
-    // button, hover, touch, focus, a Play request, a hidden tab) resumes it. Not on animation frames:
-    // they would keep the browser drawing an idle page.
+    // Carousel - The clock ticks only while the banner can advance; whatever paused it resumes it. Not on
+    // animation frames: they would keep the browser drawing an idle page.
     function resumeClock() {
         clearTimeout(clock);
         if (hero) tick();
@@ -972,9 +970,8 @@
         if (layout === 'separate') root.removeAttribute('data-lg-header-buttons');
         else setAttribute(root, 'data-lg-header-buttons', layout);
     }
-    // Playback - The app navigation belongs to browsing, never to the player or its startup spinner:
-    // the player mounts before Jellyfin opens #/video, and this pass lands before that frame paints.
-    // Only fullscreen playback is -onTop; a theme video plays behind a details page without it.
+    // Playback - No navigation over the player or its startup spinner: it mounts before Jellyfin opens
+    // #/video. Only fullscreen playback is -onTop; a theme video plays behind a details page.
     function syncPlaybackPage(on) {
         const playing = route() === '#/video' || document.querySelector('.videoPlayerContainer-onTop') !== null;
         document.documentElement.classList.toggle('lg-is-playback-page', on && playing);
@@ -1218,7 +1215,7 @@
     function clearLibraryCard() {
         clearLibraryControls();
         document.querySelectorAll('.lg-library-section,.lg-library-title,.lg-library-image').forEach(node => node.remove());
-        // Legacy layouts keep their toolbar (the card) in the cached page: a return asks for its image again.
+        // Legacy layouts keep the card in the cached page: a return asks for its image again.
         document.querySelectorAll('.lg-library-card').forEach(node => {
             libraryImageCards.delete(node);
             node.classList.remove('lg-library-card', 'lg-has-image');
@@ -2493,8 +2490,8 @@
     const schedule = () => {
         if (!scheduled) scheduled = requestAnimationFrame(runPass);
     };
-    // Observer - One for the whole page. The banner, the tooltip popup (written on every hover) and the
-    // settings form are ignored: their own writes would run the passes again, and mount the banner in a loop.
+    // Observer - One for the whole page. The banner, the tooltip popup and the settings form are ignored:
+    // their own writes would run the passes again, and mount the banner in a loop.
     const ownMutation = record => record.target instanceof Element &&
         (record.target.closest('#lg-hero,#lg-tooltip,#lg-preferences') !== null ||
         (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes].every(node => node === tooltipController.popup)));
@@ -2520,8 +2517,8 @@
         syncHeaderInset(enabled());
         syncLibraryControls();
     });
-    // Pages - Jellyfin shows a legacy page, then names its item (viewbeforeshow) in a later microtask
-    // of the same task: a pass at once marks the page before its first frame, even inside a frame callback.
+    // Pages - Jellyfin shows a legacy page, then names its item (viewbeforeshow) in a later microtask of
+    // the same task: a pass at once marks the page before its first frame.
     listen(document, 'viewbeforeshow', runPass, true);
     listen(document, 'viewshow', runPass, true);
     // Images - Posters and the library image change the layout when they load, without a mutation.

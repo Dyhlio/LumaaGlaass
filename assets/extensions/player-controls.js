@@ -95,7 +95,7 @@
         }
     };
     const language = () => (document.documentElement.lang || navigator.language).slice(0, 2).toLowerCase();
-    // Localization - Theme strings never go through Jellyfin; other keys use Jellyfin's string, else English.
+    // Localization - Theme strings never go through Jellyfin; other keys use its string, else English.
     const translate = key => key in THEME_STRINGS.en ?
         THEME_STRINGS[language()]?.[key] || THEME_STRINGS.en[key] :
         nativeI18n.translate(key) || ENGLISH[key] || key;
@@ -126,7 +126,7 @@
     const setDisabled = (node, value) => {
         if (node.disabled !== value) node.disabled = value;
     };
-    // Titles - The main theme moves title to data-lg-tooltip for its styled hint: a title is read from
+    // Titles - The main theme moves title to data-lg-tooltip for its hint: a title is read from
     // either, and written (removed for null) only when it changes.
     const titleOf = node => node.hasAttribute('title') ? node.getAttribute('title') : node.getAttribute('data-lg-tooltip');
     const setTitle = (node, value) => {

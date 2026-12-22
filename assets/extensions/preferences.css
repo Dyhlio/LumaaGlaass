@@ -190,7 +190,7 @@
             padding: 0;
         }
 
-        /* Vendor pseudo-elements stay in separate rules: an unknown one drops its whole list. */
+        /* Swatch - Vendor pseudo-elements stay in separate rules: an unknown one drops its whole list. */
         &::-webkit-color-swatch {
             border: 0;
             border-radius: calc(var(--lg-radius-small) - 2px);

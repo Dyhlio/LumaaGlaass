@@ -804,8 +804,8 @@ html[data-theme="dark"] #displayPreferencesPage form button[type="submit"].MuiBu
     margin-top: 48px !important;
 }
 
-/* User preferences - Keep saving reachable while scrolling; limit sticky positioning to preference forms.
-   The shared dropdown picker uses a higher layer and stays above this action. */
+/* User preferences - Saving stays reachable while scrolling, in the preference forms only; the
+   shared dropdown picker uses a higher layer. */
 .userPreferencesPage form > .button-submit,
 #lg-preferences form > .button-submit {
     position: sticky !important;
@@ -1490,7 +1490,7 @@ body .dialog.formDialog .dialogContentInner {
 
 .cardOverlayButton-br:not(.cardIndicators) {
     /* Fit - Three circles, two gaps and both corner margins take 5.7em + 36px; 2px more keeps a
-       margin on the left. */
+       margin at the start. */
     font-size: min(1em, calc((100cqi - 38px) / 5.7));
     inset-inline-end: calc(.225em + 1px) !important;
     inset-inline-start: auto !important;
@@ -2187,7 +2187,6 @@ html[data-theme="dark"] .settingsContainer .MuiFormHelperText-root.MuiFormHelper
     background: linear-gradient(140deg, var(--lg-color-accent), #111) !important;
 }
 
-
 /* ---------------------------------------------------------------------- */
 /* Player                                                                 */
 /* ---------------------------------------------------------------------- */
@@ -2484,6 +2483,7 @@ body {
     filter: blur(var(--lg-blur-backdrop)) saturate(125%) brightness(45%);
 }
 
+/* Backdrops - Jellyfin's class for pages outside libraries and dashboard: their artwork stays sharp. */
 .hideMainDrawer .backdropImage {
     -webkit-filter: none;
     filter: none;
@@ -3534,7 +3534,7 @@ html body :is(.lg-source-panel-option,.lg-source-dialog-option,.lg-player-dialog
     overflow-wrap: anywhere;
 }
 
-html body :is(.MuiMenu-paper .MuiMenuItem-root, .lg-source-panel-option,.lg-source-dialog-option,.lg-player-dialog-option) {
+html body :is(.MuiMenu-paper .MuiMenuItem-root,.lg-source-panel-option,.lg-source-dialog-option,.lg-player-dialog-option) {
     transition: background-color var(--lg-duration) var(--lg-ease), border-color var(--lg-duration) var(--lg-ease), color var(--lg-duration) var(--lg-ease);
 }
 
@@ -3707,7 +3707,7 @@ body .listItem .listItemButton {
     box-sizing: border-box;
 }
 
-/* Progress - A hovered row's bar turns white; the details page keeps its own (Part 1 Cards). */
+/* Progress - A hovered row's bar takes the primary fill; the details page keeps its own (Part 1 Cards). */
 body .listItem:hover .itemProgressBarForeground {
     background: var(--lg-surface-primary) !important;
 }
@@ -3904,12 +3904,12 @@ html body .cardImageContainer.defaultCardBackground {
 }
 
 .lg-hero {
-    /* Spacing - No top margin: the page padding already places the hero. */
     touch-action: pan-y pinch-zoom;
     position: relative;
     isolation: isolate;
     box-sizing: border-box;
     overflow: hidden;
+    /* Spacing - No top margin: the page padding already places the hero. */
     margin: 0 var(--lg-space-gutter) 36px;
     border-radius: var(--lg-radius-panel);
     /* Size - Backdrops are 16:9: the banner (page width less the gutters) grows from its base height
