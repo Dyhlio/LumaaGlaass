@@ -401,11 +401,11 @@
             await loadVersions(api, ctx, dialog, list, status);
         }
     }
-    // Playback - play() may resolve before the new stream runs: poll every 200 ms for up to 20 s.
-    // started(next) returns true once it runs, false when another item took over, else nothing.
+    // Playback - play() may resolve before the new stream runs: poll for 20 s (without a token, past the
+    // dialog). started(next) returns true once it runs, false when another item took over, else nothing.
     async function waitForPlayback(token, started) {
         const until = Date.now() + 20000;
-        while (!stopped && token === generation && Date.now() < until) {
+        while (!stopped && (token === null || token === generation) && Date.now() < until) {
             const verdict = started(context());
             if (verdict !== undefined) return verdict;
             await new Promise(resolve => setTimeout(resolve, 200));
@@ -512,12 +512,17 @@
                 items, startIndex, mediaSourceId: source.Id, startPositionTicks: ticks,
                 enableRemotePlayers: false, fullscreen: false, ...trackOptions(now, source)
             });
-            return waitForPlayback(token, next => {
+            const running = next => {
                 if (next && next.item.Id !== original.item.Id) return false;
-                if (next?.state.PlayState.MediaSourceId !== source.Id) return undefined;
-                if (paused) next.player.pause();
-                return true;
-            });
+                return next?.state.PlayState.MediaSourceId === source.Id || undefined;
+            };
+            // A paused film stays paused, even if the dialog closes before the new version runs.
+            if (paused) {
+                void waitForPlayback(null, running).then(started => {
+                    if (started) context()?.player.pause();
+                });
+            }
+            return waitForPlayback(token, running);
         });
     }
 
