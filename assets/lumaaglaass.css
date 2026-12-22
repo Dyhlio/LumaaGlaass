@@ -4098,14 +4098,17 @@ html body .cardImageContainer.defaultCardBackground {
     &::before,
     &::after {
         inset-inline-start: var(--lg-hero-mark-inset);
-    }
-
-    &::before {
         width: calc(100% - 2 * var(--lg-hero-mark-inset));
     }
 
+    /* Fill - Clipped, not resized: browsers round a width to whole pixels, which moves in jerks. */
     &::after {
-        width: calc(var(--lg-hero-mark-size) + (100% - 2 * var(--lg-hero-mark-inset) - var(--lg-hero-mark-size)) * var(--lg-hero-progress,1));
+        --lg-hero-mark-rest: calc((100% - var(--lg-hero-mark-size)) * (1 - var(--lg-hero-progress,1)));
+        clip-path: inset(0 var(--lg-hero-mark-rest) 0 0 round var(--lg-radius-pill));
+    }
+
+    &:dir(rtl)::after {
+        clip-path: inset(0 0 0 var(--lg-hero-mark-rest) round var(--lg-radius-pill));
     }
 }
 

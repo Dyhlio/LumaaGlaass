@@ -1184,9 +1184,9 @@
         syncHeroProgress();
         wasRunning = running;
         lastTick = now;
-        if (running) clock = setTimeout(tick, 250);
+        if (running) clock = setTimeout(tick, 100);
     }
-    // Progress - The current dot fills in steps of the clock, about a pixel each: a CSS animation would
+    // Progress - The current dot fills in steps of the clock, half a pixel each: a CSS animation would
     // keep the browser drawing an idle page. A banner that never advances on its own keeps it full.
     function syncHeroProgress() {
         if (!heroParts || items.length < 2 || motion.matches) return;
