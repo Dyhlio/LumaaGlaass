@@ -34,14 +34,12 @@
     --lg-surface-open: color-mix(in srgb, var(--lg-surface), #fff 14%);
     --lg-surface-primary: var(--lg-color-accent);
     --lg-surface-primary-hover: var(--lg-surface-primary);
-    --lg-surface-row-hover: rgba(255,255,255,.08);
     --lg-surface-row-selected: rgba(255,255,255,.12);
     /* Artwork veil - Darkens posters behind their actions; not a control state. */
     --lg-surface-artwork-veil: rgba(30,30,32,.6);
     /* Backdrop veil - Darkens the blurred page backdrops under the content. */
     --lg-surface-backdrop-veil: rgba(30,33,40,.4);
     --lg-state-hover: var(--lg-surface-hover);
-    --lg-state-row-hover: var(--lg-surface-row-hover);
     --lg-state-selected: var(--lg-surface-row-selected);
     --lg-state-selected-text: var(--lg-color-text);
     /* Menus - Selected choices draw no edge (Highlight in forced colors). */
@@ -3072,8 +3070,8 @@ html[data-theme="dark"] body .emby-scrollbuttons .emby-scrollbuttons-button .mat
     font-family: var(--lg-font);
 }
 
-/* Selects - The round 32px arrow of MUI selects and the library view picker (native selects draw
-   --lg-select-arrow). */
+/* Selects - The round 32px arrow of MUI selects and the library view picker, filled like the drawn
+   one of native selects (--lg-select-arrow). */
 html[data-theme="dark"] :is(.MuiSelect-root,.MuiNativeSelect-root) > :is(.MuiSelect-icon,.MuiNativeSelect-icon),
 html[data-theme="dark"] header.MuiAppBar-root button[aria-controls="library-view-menu"] .MuiButton-endIcon {
     box-sizing: border-box !important;
@@ -3081,7 +3079,7 @@ html[data-theme="dark"] header.MuiAppBar-root button[aria-controls="library-view
     height: 32px !important;
     border: 1px solid var(--lg-edge) !important;
     border-radius: 50% !important;
-    background: var(--lg-surface-row-hover) !important;
+    background: rgba(255,255,255,.08) !important;
 }
 
 /* Selects - The native SVG and combobox stay for keyboard and screen readers. */
@@ -6346,7 +6344,7 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
         }
 
         &:where(.listItem):is(:hover,:focus-visible,.show-focus:focus,.selected,[aria-selected="true"]) {
-            background: var(--lg-state-row-hover) !important;
+            background: var(--lg-state-hover) !important;
             color: var(--lg-color-text) !important;
             box-shadow: none !important;
             backdrop-filter: blur(var(--lg-blur-control)) !important;
@@ -6355,7 +6353,7 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
         }
 
         .readOnlyContent &:where(.listItem):is(:hover,:focus-visible,:focus-within) {
-            background: var(--lg-state-row-hover) !important;
+            background: var(--lg-state-hover) !important;
             color: var(--lg-color-text) !important;
         }
 

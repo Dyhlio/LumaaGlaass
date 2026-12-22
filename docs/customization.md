@@ -573,8 +573,8 @@ html:root {
 | Variable | Default | Effect |
 | --- | --- | --- |
 | `--lg-surface` | `rgba(30, 30, 32, 0.4)` | Glass tint of every panel and control; hover and open states derive from it |
-| `--lg-surface-hover` / `--lg-surface-open` | 8% / 14% white mixed in | Hover and open/pressed glass; keep open above hover |
-| `--lg-surface-row-hover` / `--lg-surface-row-selected` | white `0.08` / `0.12` | Hover and selection of list and menu rows |
+| `--lg-surface-hover` / `--lg-surface-open` | 8% / 14% white mixed in | Hover of every control and row, then open/pressed glass; keep open above hover |
+| `--lg-surface-row-selected` | white `0.12` | Selection of list and menu rows |
 | `--lg-surface-artwork-veil` | `rgba(30, 30, 32, 0.6)` | Darkening behind actions drawn over posters |
 | `--lg-edge` / `--lg-edge-open` | white `0.12` / `0.24` | Borders and dividers, then the edge of open menus and focused fields |
 | `--lg-blur-control` / `--lg-blur-panel` | `18px` / `32px` | Blur behind buttons and fields, then behind cards, panels, menus and tooltips |
