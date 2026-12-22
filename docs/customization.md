@@ -642,10 +642,10 @@ from them. Overriding them can break states or layout.
 ### Accessibility and design roles
 
 Accessibility preferences change these same variables: reduced transparency, more
-contrast and forced colors make `--lg-surface` opaque and the glass blurs `0px`,
+contrast and forced colors make `--lg-surface` opaque and remove the glass blur,
 reduced transparency also replaces the background artwork with the plain page color,
 and more contrast brightens `--lg-edge` and `--lg-edge-open`. An override written after the import applies in
-those modes too; wrap it in `@media (prefers-reduced-transparency: no-preference)`
+those modes too, except for the glass blur; wrap it in `@media (prefers-reduced-transparency: no-preference)`
 to keep the accessible values. Check text contrast against bright and dark artwork
 after changing colors or opacity. Native dropdown styling depends on browser
 support; some browsers keep their system option menus.

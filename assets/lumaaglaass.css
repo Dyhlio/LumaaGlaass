@@ -1277,7 +1277,6 @@ body .dialog.formDialog .dialogContentInner {
 .iconOsd,
 .toast,
 .emby-tabs-slider,
-.videoOsdBottom .osdControls,
 .upNextContainer,
 .selectionCommandsPanel,
 .playerStats-stats,
@@ -2424,6 +2423,11 @@ html[data-theme="dark"] .settingsContainer .MuiFormHelperText-root.MuiFormHelper
     backdrop-filter: blur(var(--lg-blur-panel)) !important;
 }
 
+/* Glass - The bar above blurs the video; a second blur inside it would show nothing. */
+.videoOsdBottom .osdControls {
+    background-color: var(--lg-surface) !important;
+}
+
 .osdTimeText {
     margin-left: 0 !important;
     opacity: 0.5;
@@ -2448,8 +2452,13 @@ html[data-theme="dark"] .settingsContainer .MuiFormHelperText-root.MuiFormHelper
     text-align: center;
 }
 
-/* Player - On very small screens the pause button floats over the video. */
+/* Player - On very small screens the pause button floats over the video. The bar stays the block it is
+   placed from when a preference removes the bar's blur. */
 @media (max-width: 26em), (max-height: 26em) and (orientation: landscape) {
+    .videoOsdBottom {
+        will-change: opacity, transform;
+    }
+
     .btnPause {
         position: fixed !important;
         left: 42vw;
@@ -3728,6 +3737,21 @@ html body :is(.cardOverlayButton,.listItemImageButton,.listItemButton) {
     -webkit-backdrop-filter: blur(var(--lg-blur-control));
     /* Motion - Only the background animates, so the glass is stable on pointer entry. */
     transition: background-color var(--lg-duration) var(--lg-ease) !important;
+}
+
+/* Touch layout - Every card shows its buttons, badges and progress at all times, each blur a layer
+   to draw: the artwork veil replaces the glass, unless a preference makes the surface opaque. */
+@media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more) or (forced-colors: active)) {
+    html.layout-mobile body .card {
+        & :is(.cardOverlayButton,.countIndicator,.playedIndicator,.mediaSourceIndicator,.videoIndicator) {
+            background: var(--lg-surface-artwork-veil) !important;
+        }
+
+        & :is(.cardOverlayButton,.countIndicator,.playedIndicator,.mediaSourceIndicator,.videoIndicator,.itemProgressBar) {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+    }
 }
 
 html body .cardOverlayButtonIcon {
@@ -6662,6 +6686,16 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
 /* Preferences - The first layer's !important outranks every other rule, layered or not, so
    what a preference demands always applies. */
 @layer lg-preferences {
+    /* Glass - Opaque surfaces need no blur: even one of 0px gives each element a layer to draw. */
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+        *,
+        *::before,
+        *::after {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+    }
+
     /* Transparency - The plain page color replaces every backdrop artwork, details included. */
     @media (prefers-reduced-transparency: reduce) {
         html:is(.lg-has-home-backdrop,.lg-has-last-backdrop,.lg-has-page-card-backdrop) .backgroundContainer::before,
