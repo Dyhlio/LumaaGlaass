@@ -279,7 +279,9 @@
             content: '';
             display: inline-block;
             border-block: 6px solid transparent;
-            border-inline-start: 9px solid currentColor;
+            border-left: 9px solid currentColor;
+            /* Triangle - Forced colors paint the transparent borders: the shape is clipped too. */
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
             margin-inline-end: 12px;
             vertical-align: -1px;
         }

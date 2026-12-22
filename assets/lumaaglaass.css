@@ -4113,6 +4113,8 @@ html body .cardImageContainer.defaultCardBackground {
     border-left: 9px solid currentColor;
     border-top: 6px solid transparent;
     border-bottom: 6px solid transparent;
+    /* Triangle - Forced colors paint the transparent borders: the shape is clipped too. */
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
     margin-inline-end: 10px;
 }
 
@@ -4204,7 +4206,8 @@ html body .cardImageContainer.defaultCardBackground {
         border-left: 11px solid currentColor;
         border-top: 7px solid transparent;
         border-bottom: 7px solid transparent;
-        margin-inline-start: 3px;
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+        margin-left: 3px;
     }
 }
 
@@ -6589,12 +6592,12 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
         backdrop-filter: blur(var(--lg-blur-control)) !important;
     }
 
-    /* Tabs - Outside the header, the current tab keeps the selected row surface (light in forced
-       colors too); the header and its tabs are the navigation family's. */
+    /* Tabs - Outside the header, the current tab keeps the selected state; the header and its tabs are
+       the navigation family's. */
     body .emby-tab-button-active,
     body .emby-tab-button-active:hover {
-        background: var(--lg-surface-row-selected) !important;
-        color: var(--lg-color-text) !important;
+        background: var(--lg-state-selected) !important;
+        color: var(--lg-state-selected-text) !important;
     }
 
     /* Focus - Rows and pill tabs sit in clipping containers, so their ring is drawn inside; MUI
@@ -6865,6 +6868,15 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
             opacity: 1 !important;
         }
 
+        /* Home - The browser would paint the dots in the page's color. */
+        .lg-hero-dot::after {
+            background: CanvasText !important;
+        }
+
+        .lg-hero-dot.lg-is-active::after {
+            background: Highlight !important;
+        }
+
         /* Focus - The browser drops the Play control's ring, so the poster draws it. */
         html body .card:has(.cardOverlayFab-primary) .cardImageContainer:focus-visible {
             outline: var(--lg-focus-ring) !important;
@@ -6880,7 +6892,7 @@ html.lg-has-now-playing-bar .backgroundContainer.withBackdrop {
         }
 
         /* Disabled - Gray text at full opacity, the system convention for unavailable controls. */
-        :is(button,[role="button"]):is(:disabled,[aria-disabled="true"]) {
+        :is(button,input,select,textarea,[role="button"]):is(:disabled,[aria-disabled="true"]) {
             opacity: 1 !important;
             color: GrayText !important;
             border-color: GrayText !important;
