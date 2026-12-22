@@ -1911,7 +1911,7 @@
         });
     }
     listen(document, 'change', () => { if (enabled()) syncTrackLabels(); }, true);
-    // Play - Phones show the script's Play or Resume label (data-lg-play-label) in the button.
+    // Play - The button shows the script's Play or Resume label (data-lg-play-label).
     function syncPlayLabels() {
         document.querySelectorAll('.itemDetailPage .btnPlay .detailButton-content').forEach(node => {
             const resume = node.closest('.itemDetailPage').querySelector('.btnReplay:not(.hide)');

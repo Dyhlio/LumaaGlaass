@@ -5049,16 +5049,12 @@ body #itemDetailPage.itemDetailPage .mainDetailButtons .btnPlay .detailButton-co
     line-height: 1.4;
 }
 
-body #itemDetailPage.itemDetailPage .mainDetailButtons .btnPlay .detailButton-content::after {
+/* Playback - data-lg-play-label is the script's Play or Resume label. */
+body #itemDetailPage.itemDetailPage .mainDetailButtons .btnPlay .detailButton-content[data-lg-play-label]::after {
+    content: attr(data-lg-play-label);
     font-size: 14px !important;
     font-weight: 600 !important;
     margin-inline-start: 8px !important;
-}
-
-/* Playback - Desktop and TV show data-lg-play-label, the script's Play or Resume label. */
-.layout-desktop #itemDetailPage .btnPlay .detailButton-content::after,
-.layout-tv #itemDetailPage .btnPlay .detailButton-content::after {
-    content: attr(data-lg-play-label);
 }
 
 /* Details - Labels never break mid-word (the native 6.25em basis split "Réalisateur");
@@ -5821,15 +5817,6 @@ body :is(#castContent,#guestCastContent) .cardText {
 
     body #itemDetailPage .mainDetailButtons .btnPlay {
         white-space: nowrap;
-    }
-
-    /* Playback - Phones show data-lg-play-label, the script's Play or Resume label. */
-    html body #itemDetailPage .btnPlay .detailButton-content::after {
-        content: attr(data-lg-play-label);
-        display: inline-block !important;
-        color: inherit;
-        visibility: visible;
-        opacity: 1;
     }
 }
 
