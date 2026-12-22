@@ -5649,22 +5649,20 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
 
     & .trackSelections > .selectSourceContainer {
         grid-column: 1 / -1;
-        grid-row: 1;
     }
 
     & .trackSelections > .selectAudioContainer {
         grid-column: 1;
-        grid-row: 2;
     }
 
     & .trackSelections > .selectSubtitlesContainer {
         grid-column: 2;
-        grid-row: 2;
     }
 
+    /* Tracks - Video comes last; no row is numbered, so a hidden field leaves no gap. */
     & .trackSelections > .selectVideoContainer:not(.hide) {
         grid-column: 1 / -1;
-        grid-row: 3;
+        order: 1;
         display: grid !important;
         grid-template-columns: 64px minmax(0,1fr);
         align-items: center;
@@ -5676,10 +5674,6 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
     & .trackSelections:not(:has(.selectSubtitlesContainer:not(.hide))) > .selectAudioContainer,
     & .trackSelections:not(:has(.selectAudioContainer:not(.hide))) > .selectSubtitlesContainer {
         grid-column: 1 / -1;
-    }
-
-    & .trackSelections:not(:has(.selectAudioContainer:not(.hide):not([hidden]),.selectSubtitlesContainer:not(.hide):not([hidden]))) > .selectVideoContainer:not(.hide) {
-        grid-row: 2;
     }
 
     & .trackSelections .selectVideo:disabled {
@@ -5711,12 +5705,6 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
 
         & .trackSelections > .selectSubtitlesContainer {
             grid-column: 1;
-            grid-row: 3;
-        }
-
-        & .trackSelections > .selectVideoContainer:not(.hide) {
-            grid-column: 1;
-            grid-row: 4;
         }
     }
 
