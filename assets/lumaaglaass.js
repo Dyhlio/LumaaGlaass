@@ -767,6 +767,8 @@
     // Sharpness - The sizes slides are asked in: few, so the server resizes and caches each once.
     const SLIDE_WIDTHS = [1920, 2560, 3840];
     let slideWidth = SLIDE_WIDTHS[0];
+    // Slides - The images already whole in this session: a rebuilt banner shows them at once.
+    const loadedSlides = new Set();
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     // Details pages - The item id each page last showed (viewbeforeshow, in the task that shows the page;
     // viewshow comes frames later): the collection mark waits for the page of its item.
@@ -1072,7 +1074,7 @@
             dots.addEventListener(type, loadSlides);
         }
         if (matchMedia('(hover: none)').matches) {
-            void loadImage(backdropUrl(client, items[0], slideWidth)).loaded.then(() => {
+            void loadImage(slideUrl(0)).loaded.then(() => {
                 if (heroParts === parts) loadSlides();
             });
         }
@@ -1099,10 +1101,20 @@
         setText(parts.status, parts.status.dataset.lgHeroStatus ? translate(parts.status.dataset.lgHeroStatus) : '');
     }
     // Slides - Each asks for its image once: the shown slide and the next, not the whole banner at once.
-    const slideArt = i => backdropArt(backdropUrl(client, items[i], slideWidth));
+    // A slide stays hidden until its image is whole (stylesheet).
+    const slideUrl = i => backdropUrl(client, items[i], slideWidth);
     function loadSlide(i) {
         const slide = heroParts.slides[i];
-        if (!slide.style.backgroundImage) slide.style.backgroundImage = slideArt(i);
+        if (slide.style.backgroundImage) return;
+        const url = slideUrl(i);
+        slide.style.backgroundImage = backdropArt(url);
+        if (loadedSlides.has(url)) return;
+        slide.classList.toggle('lg-is-loading', true);
+        void loadImage(url).loaded.then(image => {
+            if (!image) return;
+            loadedSlides.add(url);
+            slide.classList.toggle('lg-is-loading', false);
+        });
     }
     function render(next) {
         if (!heroParts || !items.length) return;
@@ -1112,7 +1124,7 @@
         index = (next + items.length) % items.length;
         const item = items[index], parts = heroParts;
         // The page backdrop reuses the slide's own URL: one download per image.
-        const art = slideArt(index);
+        const art = backdropArt(slideUrl(index));
         showHomeBackdrop(art);
         rememberBackdrop(art, identity, hero);
         loadSlide(index);

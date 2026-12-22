@@ -3867,7 +3867,8 @@ html body .cardImageContainer.defaultCardBackground {
     transition: opacity var(--lg-duration-slow) var(--lg-ease);
 }
 
-.lg-hero-backdrops > div.lg-is-active {
+/* Home - A slide fades in once its image is whole (script): browsers draw it as it downloads. */
+.lg-hero-backdrops > div.lg-is-active:not(.lg-is-loading) {
     opacity: 1;
 }
 
