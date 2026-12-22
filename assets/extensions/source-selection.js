@@ -82,7 +82,6 @@
         if (text) node.textContent = text;
         return node;
     };
-    const route = () => location.hash.split('?')[0].replace(/\.html$/, '');
     const visible = node => node && !node.closest('.hide,[hidden]') && node.getClientRects().length > 0;
     // Writes - Only real changes: the main theme's page observer and tooltip claim react to each write.
     const setText = (node, value) => {
@@ -305,12 +304,13 @@
         select.getAttribute('label') || select.getAttribute('aria-label') || '';
     const optionSignature = select => JSON.stringify(Array.from(select.options,
         option => [option.value, option.textContent, option.disabled, Boolean(option.parentElement.disabled)]));
+    // Context - By the page shown, not the route: on the way out, it stays on screen for a moment.
     function context() {
         const page = Array.from(document.querySelectorAll('#itemDetailPage')).find(visible);
         const select = page?.querySelector('.selectSource');
         const form = select?.closest('.trackSelections');
         const label = select && labelFor(select);
-        if (route() !== '#/details' || !form || !unhidden(form) || !select.options.length || !label ||
+        if (!form || !unhidden(form) || !select.options.length || !label ||
             page.classList.contains('lg-collection-page')) {
             return null;
         }
