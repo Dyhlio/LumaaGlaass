@@ -312,6 +312,7 @@
     function syncSeasonArrows(seasons) {
         const select = seasons?.querySelector('.lg-player-season-select');
         if (!select) return;
+        const focused = document.activeElement;
         for (const [direction, className, key] of [[-1, '.lg-player-season-previous', 'PreviousSeason'],
             [1, '.lg-player-season-next', 'NextSeason']]) {
             const arrow = seasons.querySelector(className);
@@ -322,6 +323,10 @@
                 translate('SeasonTarget').replace('{action}', action).replace('{season}', target.textContent.trim()) : action;
             setAttribute(arrow, 'aria-label', name);
             setTitle(arrow, name);
+        }
+        // The first or last season disables the arrow that led there: the other one takes its focus.
+        if (focused?.matches('.lg-player-season-arrow:disabled') && seasons.contains(focused)) {
+            seasons.querySelector('.lg-player-season-arrow:not(:disabled)')?.focus({ preventScroll: true });
         }
     }
     // Dialog - Closed once its playback ends or changes item (not during a switch, which closes it
@@ -416,7 +421,7 @@
     // it started, or null when playback moved on by itself, which also closes the obsolete dialog.
     async function switchPlayback(status, failure, play) {
         const controls = '.lg-player-dialog-option,.lg-player-season-select,.lg-player-season-arrow';
-        const token = generation;
+        const token = generation, focused = document.activeElement;
         busy = true;
         active.dialog.querySelectorAll(controls).forEach(node => { node.disabled = true; });
         setStatus(status, 'MessagePleaseWait');
@@ -430,6 +435,7 @@
             if (active && token === generation) {
                 setStatus(status, failure);
                 active.dialog.querySelectorAll(controls).forEach(node => { node.disabled = false; });
+                if (active.dialog.contains(focused)) focused.focus({ preventScroll: true });
             }
         } finally {
             busy = false;
