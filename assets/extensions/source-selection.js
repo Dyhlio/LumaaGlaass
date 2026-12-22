@@ -567,9 +567,10 @@
             sourceArea.append(list);
             const tracks = element('div', 'lg-source-dialog-tracks');
             const fields = ['.selectAudio', '.selectSubtitles'].map(selector => {
-                const wrapper = element('label', 'lg-source-dialog-field');
-                const label = element('span');
                 const picker = selects()?.create({ portal: dialog });
+                // A label would pass its clicks to the picker's hidden native select.
+                const wrapper = element(picker ? 'div' : 'label', 'lg-source-dialog-field');
+                const label = element('span');
                 const select = picker?.control || element('select', 'emby-select');
                 label.id = 'lg-source-dialog-' + selector.slice(1) + '-label';
                 if (picker) picker.trigger.setAttribute('aria-labelledby', label.id);
