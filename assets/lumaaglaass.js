@@ -957,8 +957,9 @@
     function createHero() {
         hero = element('section', 'lg-hero');
         hero.id = 'lg-hero';
-        hero.addEventListener('mouseenter', () => { hovered = true; });
-        hero.addEventListener('mouseleave', () => {
+        // Hover - A tap is no hover: its leave would only come with a tap elsewhere.
+        hero.addEventListener('pointerenter', e => { hovered = e.pointerType !== 'touch'; });
+        hero.addEventListener('pointerleave', () => {
             hovered = false;
             resumeClock();
         });
