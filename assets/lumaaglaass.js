@@ -879,7 +879,7 @@
         const page = [...document.querySelectorAll('.homePage')].find(visible);
         const sections = homeSections(page);
         if (!sections) return;
-        if (!settings.homeCarousel && homeScene?.page === page && homeScene.key === key) return;
+        if (!settings.homeCarousel && items.length && homeScene?.page === page && homeScene.key === key) return;
         if (heroParts && hero?.isConnected && hero.parentNode === sections.parentNode) return;
         if (!items.length) {
             if (loading || Date.now() < retryAt) return;
