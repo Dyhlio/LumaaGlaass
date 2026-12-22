@@ -635,7 +635,7 @@
     // fallback is the documented default shown while the theme's own value applies, else Auto.
     const number = (unit, step, min = 0) => ({
         control: 'number', unit, step, min,
-        valid: value => new RegExp('^\\d+(?:\\.\\d+)?' + unit + '$').test(value),
+        valid: value => new RegExp('^\\d+(?:\\.\\d+)?' + unit + '$').test(value) && parseFloat(value) >= min,
         toCss: input => input.trim() === '' ? '' : Number(input) + unit,
         fromCss: value => String(parseFloat(value))
     });
@@ -1672,8 +1672,7 @@
         const values = {}, invalid = [];
         for (const entry of state.theme.values()) {
             const value = themeEntryValue(entry);
-            const { badInput, rangeUnderflow } = entry.input.validity;
-            const bad = badInput || rangeUnderflow || (Boolean(value) && !entry.variable.type.valid(value, entry.variable));
+            const bad = entry.input.validity.badInput || (Boolean(value) && !entry.variable.type.valid(value, entry.variable));
             if (bad) invalid.push(entry.input);
             else if (value) values[entry.variable.name] = value;
             if (bad) setAttribute(entry.input, 'aria-invalid', 'true');
