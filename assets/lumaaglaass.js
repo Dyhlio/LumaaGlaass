@@ -419,7 +419,8 @@
             if (active && !active.shell.contains(event.target) && !picker.contains(event.target)) close(false);
         }, true);
         // Keys - Only while focus is in the open picker (Escape also on its trigger); Tab closes it and
-        // moves on from the trigger, and focus that lands anywhere else closes it.
+        // moves on from the trigger, and focus that lands anywhere else closes it. Captured: the press that
+        // opens it moves no option, and dialogs that keep their keys from the player still get theirs here.
         listen(document, 'keydown', event => {
             if (!active) return;
             const focused = document.activeElement;
@@ -446,7 +447,7 @@
                 event.preventDefault();
                 choose(active, Number(document.activeElement.dataset.lgSelectIndex));
             }
-        });
+        }, true);
         // Native lists - Jellyfin's own sheet (TV layouts) prevents these events first and stays.
         listen(document, 'mousedown', event => {
             if (event.button !== 0 || event.defaultPrevented || coarsePointer.matches) return;
@@ -480,6 +481,10 @@
             create,
             adopt,
             get: control => stateByControl.get(control) || null,
+            // A page that leaves with its picker open reports nothing else.
+            sync() {
+                if (active && !visible(active.trigger)) close(false);
+            },
             stop() {
                 close(false);
                 [...states].forEach(state => state.destroy());
@@ -2342,6 +2347,7 @@
         syncPendingControls(on);
         if (on) syncPreferenceSelects();
         else clearPreferenceSelects();
+        selectController.sync();
         if (on) {
             syncLibraryPopovers();
             syncMenuTriggers();
