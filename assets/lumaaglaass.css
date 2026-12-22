@@ -5152,6 +5152,18 @@ body #itemDetailPage.itemDetailPage.lg-collection-page {
             grid-template-columns: repeat(2,minmax(0,1fr));
             gap: 20px 12px;
         }
+
+        /* Landscape - The title and Play come first, as in the poster layout. */
+        @media (orientation: landscape) {
+            & .detailRibbon {
+                grid-row: 1;
+            }
+
+            & .detailPagePrimaryContainer > .detailImageContainer {
+                grid-row: 2;
+                margin-block: 0 24px !important;
+            }
+        }
     }
 }
 
@@ -5769,6 +5781,19 @@ body #itemDetailPage.itemDetailPage[data-lg-detail-poster] {
 
         & :is(#childrenContent,#childrenCollapsible) .itemsContainer:has(> .portraitCard) {
             grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+        /* Landscape - Too narrow for two columns and too short for both rows: the title and Play come
+           first, the poster after them. */
+        @media (orientation: landscape) {
+            & .detailRibbon {
+                grid-row: 1;
+            }
+
+            & .detailPagePrimaryContainer > .detailImageContainer {
+                grid-row: 2;
+                margin-block: 16px 24px !important;
+            }
         }
     }
 
