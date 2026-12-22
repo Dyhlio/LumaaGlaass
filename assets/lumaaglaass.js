@@ -1527,7 +1527,8 @@
     function syncPendingControls(on) {
         const toolbar = libraryToolbar();
         const library = on && route() !== '#/details' && Boolean(params().get('topParentId') || params().get('parentId'));
-        if (library && location.hash !== pendingRoute) {
+        if (!library) pendingRoute = '';
+        else if (location.hash !== pendingRoute) {
             pendingRoute = location.hash;
             pendingUntil = Date.now() + 2000;
         }
